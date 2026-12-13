@@ -40,7 +40,15 @@ Claude Code only accepts the iamhero channel without a confirmation at every
 start when it is on the managed-settings allowlist. The command adds it and
 keeps everything else in the file (also the official channels).
 
-Ask the user to run (it asks for their password):
+Check first, exactly (do not judge the file by eye: an entry for another
+marketplace, e.g. an old local one, does not count):
+
+```bash
+~/.local/bin/iamhero setup allowlist --check
+```
+
+Exit 0 means done; skip this step. Otherwise ask the user to run (it asks
+for their password):
 
 ```
 ! sudo ~/.local/bin/iamhero setup allowlist
