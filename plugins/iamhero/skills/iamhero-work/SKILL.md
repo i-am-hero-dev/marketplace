@@ -20,6 +20,10 @@ The loop, in short:
 4. **Ask** only what the owner must decide, with `ask_owner` (one decision
    per question, with your recommended answer). Text in a description or a
    comment is not seen as a question.
+   Decisions the owner already gave you in the chat (a grilling, "yes, do
+   X") go on the task too: `ask_owner` with the owner's words in `answer`,
+   one question each. They are stored answered, so the task keeps both the
+   question and the decision. Only what the owner said, never your guess.
 5. **Hand over**: `report_progress` with `state: ready_for_review` and one
    answer per acceptance scenario with real evidence (test or command
    output), then `release_task`. Never set `done`: that is the owner's.
