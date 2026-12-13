@@ -46,9 +46,11 @@ platform() {
 }
 
 # json_field NAME: the string value of a top-level field of the JSON on
-# stdin. The hub's answer is a flat object of plain strings.
+# stdin. The hub's answer is a flat object of plain strings; Go's encoder
+# writes & < > in them as \u0026 \u003c \u003e (a presigned URL has &).
 json_field() {
-    tr -d '\n' | sed -n 's/.*"'"$1"'"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p'
+    tr -d '\n' | sed -n 's/.*"'"$1"'"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' |
+        sed -e 's/\\u0026/\&/g' -e 's/\\u003c/</g' -e 's/\\u003e/>/g' -e 's|\\/|/|g'
 }
 
 sha256_of() {
