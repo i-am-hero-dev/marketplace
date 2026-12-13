@@ -1,0 +1,129 @@
+#!/usr/bin/env bash
+# iamhero-run: makes sure the iamhero CLI is installed and current, then
+# runs it with the given arguments (`hook`, `channel`, `login`, ...).
+#
+# The binary lives in ~/.local/bin/iamhero, the same place the iamhero
+# runner keeps it (the runner also updates it there).
+#
+# Install and update:
+#   - the hub says which version is current: GET /api/v1/cli/latest
+#     ?platform=<os>/<arch> -> {"version","sha256","url","team_id"} (no
+#     auth: a new machine has no token before `iamhero login`; team_id only
+#     for macOS);
+#   - the download must match that sha256, and on macOS it must carry a
+#     valid signature of the Apple team the hub names; otherwise it is
+#     thrown away and nothing runs;
+#   - the swap is a rename in the same folder, so a running copy is never
+#     half-written;
+#   - with a binary present, the version check runs at most every 6 hours
+#     and in the background, so a hook never waits on the network.
+#
+# Environment: IAMHERO_URL (default https://iamhero.dev).
+set -u
+
+BASE_URL="${IAMHERO_URL:-https://iamhero.dev}"
+BIN_DIR="$HOME/.local/bin"
+BIN="$BIN_DIR/iamhero"
+STATE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/iamhero-hook"
+STAMP="$STATE_DIR/cli-update-check"
+CHECK_EVERY=$((6 * 3600))
+
+log() { printf 'iamhero-run: %s\n' "$*" >&2; }
+
+platform() {
+    local os arch
+    case "$(uname -s)" in
+    Darwin) os=darwin ;;
+    Linux) os=linux ;;
+    *) return 1 ;;
+    esac
+    case "$(uname -m)" in
+    arm64 | aarch64) arch=arm64 ;;
+    x86_64 | amd64) arch=amd64 ;;
+    *) return 1 ;;
+    esac
+    printf '%s/%s' "$os" "$arch"
+}
+
+# json_field NAME: the string value of a top-level field of the JSON on
+# stdin. The hub's answer is a flat object of plain strings.
+json_field() {
+    tr -d '\n' | sed -n 's/.*"'"$1"'"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p'
+}
+
+sha256_of() {
+    if command -v sha256sum >/dev/null 2>&1; then
+        sha256sum "$1" | cut -d' ' -f1
+    else
+        shasum -a 256 "$1" | cut -d' ' -f1
+    fi
+}
+
+installed_version() {
+    [[ -x "$BIN" ]] && "$BIN" runner version 2>/dev/null
+}
+
+# install_latest: download, verify and swap in the current release.
+# Returns non-zero (leaving any existing binary untouched) on any failure.
+install_latest() {
+    local plat answer version sum url team tmp got
+    plat="$(platform)" || { log "unsupported platform $(uname -s)/$(uname -m)"; return 1; }
+    answer="$(curl -fsS --max-time 15 "$BASE_URL/api/v1/cli/latest?platform=$plat")" || { log "cannot reach $BASE_URL"; return 1; }
+    version="$(json_field version <<<"$answer")"
+    sum="$(json_field sha256 <<<"$answer")"
+    url="$(json_field url <<<"$answer")"
+    team="$(json_field team_id <<<"$answer")"
+    if [[ ! "$version" =~ ^[0-9a-f]{7,40}$ || ! "$sum" =~ ^[0-9a-f]{64}$ || ! "$url" =~ ^(https://|http://127\.0\.0\.1[:/]) ]]; then
+        log "unexpected answer from $BASE_URL/api/v1/cli/latest"
+        return 1
+    fi
+    if [[ "$(installed_version)" == "$version" ]]; then
+        return 0
+    fi
+    mkdir -p "$BIN_DIR" || return 1
+    tmp="$(mktemp "$BIN_DIR/.iamhero.XXXXXX")" || return 1
+    if ! curl -fsS --max-time 300 -o "$tmp" "$url"; then
+        rm -f "$tmp"; log "download failed"; return 1
+    fi
+    got="$(sha256_of "$tmp")"
+    if [[ "$got" != "$sum" ]]; then
+        rm -f "$tmp"; log "checksum mismatch (want $sum, got $got): not installed"; return 1
+    fi
+    if [[ "$(uname -s)" == Darwin ]]; then
+        if [[ ! "$team" =~ ^[A-Z0-9]{10}$ ]] || ! codesign --verify --strict "$tmp" 2>/dev/null ||
+            ! codesign -dv "$tmp" 2>&1 | grep -q "^TeamIdentifier=$team\$"; then
+            rm -f "$tmp"; log "signature check failed: not installed"; return 1
+        fi
+    fi
+    chmod 0755 "$tmp" && mv -f "$tmp" "$BIN" || { rm -f "$tmp"; return 1; }
+    log "installed iamhero $version"
+}
+
+# maybe_update: at most every CHECK_EVERY seconds, in the background.
+maybe_update() {
+    (umask 077; mkdir -p "$STATE_DIR") 2>/dev/null || return 0
+    local now last
+    now="$(date +%s)"
+    last="$(stat -f %m "$STAMP" 2>/dev/null || stat -c %Y "$STAMP" 2>/dev/null || echo 0)"
+    (( now - last < CHECK_EVERY )) && return 0
+    : >"$STAMP"
+    (install_latest) >/dev/null 2>&1 </dev/null &
+    disown 2>/dev/null || true
+}
+
+if [[ "${1:-}" == "--update-now" ]]; then
+    install_latest
+    exit $?
+fi
+
+if [[ ! -x "$BIN" ]]; then
+    if ! install_latest; then
+        # A hook must never fail the session; everything else reports it.
+        [[ "${1:-}" == "hook" ]] && exit 0
+        exit 1
+    fi
+else
+    maybe_update
+fi
+
+exec "$BIN" "$@"

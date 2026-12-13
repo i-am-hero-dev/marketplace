@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# mcp-headers: the Authorization header for the iamhero MCP server, read
+# from the token `iamhero login` saved. Claude Code runs it as the MCP
+# server's headersHelper and expects a JSON object of headers on stdout.
+set -u
+TOKEN="${IAMHERO_HOOK_TOKEN:-}"
+FILE="$HOME/.config/iamhero/hook-token"
+if [[ -z "$TOKEN" && -r "$FILE" ]]; then
+    TOKEN="$(head -n 1 "$FILE" | tr -d '[:space:]')"
+fi
+# Only token characters: anything else would break the JSON below.
+if [[ ! "$TOKEN" =~ ^[A-Za-z0-9_.-]+$ ]]; then
+    echo "iamhero: no token; run the iamhero-setup skill (iamhero login)" >&2
+    printf '{}\n'
+    exit 0
+fi
+printf '{"Authorization":"Bearer %s"}\n' "$TOKEN"
