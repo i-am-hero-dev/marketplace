@@ -74,6 +74,15 @@ their shell rc file (`~/.zshrc` or `~/.bashrc`) only after they choose:
 Claude Code would drop its messages, so it then stays silent). Do not add
 `--dangerously-skip-permissions` unless the user asks for it.
 
+**Channels switched off by the organisation.** If the session log or banner
+says `channels not enabled by org policy`, the allowlist cannot help. Offer
+the socket mode instead: the same alias without the flag,
+`alias claude='IAMHERO_CHANNEL=socket command claude'`. Messages then arrive
+as `<cross-session-message from-name="iamhero">` through the session's local
+messaging socket. That protocol is not documented by Anthropic: the channel
+checks the session's `peerProtocol` and stays silent on a version it does
+not know (the messages wait on the hub).
+
 ## 5. Check
 
 Ask the user to open a new terminal and start claude the chosen way. Then:
