@@ -15,12 +15,26 @@ if [[ ! "$TOKEN" =~ ^[A-Za-z0-9_.-]+$ ]]; then
     exit 0
 fi
 # X-Iamhero-Session tells apart parallel Claude Code sessions that share
-# this token: Claude Code runs this helper from its own process, so the
-# parent pid is one value per running session; a short hash of the host
-# name keeps two machines with the same pid apart. iamhero then shows each
-# session as its own claim holder.
+# this token. The value must stay the same for the whole session, so it is
+# the pid of the nearest ancestor process named "claude" (Claude Code may
+# run this helper through a shell, whose pid changes per call); a short
+# hash of the host name keeps two machines with the same pid apart.
+# Without a claude ancestor no session header is sent (claims stay per key).
+claude_pid() {
+    local p="$PPID" comm i
+    for i in 1 2 3 4 5 6 7 8; do
+        [[ "$p" =~ ^[0-9]+$ && "$p" -gt 1 ]] || return 1
+        comm="$(ps -o comm= -p "$p" 2>/dev/null)"
+        if [[ "${comm##*/}" == "claude" ]]; then
+            echo "$p"
+            return 0
+        fi
+        p="$(ps -o ppid= -p "$p" 2>/dev/null | tr -d ' ')"
+    done
+    return 1
+}
 HOSTTAG="$(hostname 2>/dev/null | cksum | cut -c1-6)"
-SESSION="${HOSTTAG}-${PPID}"
+SESSION="${HOSTTAG}-$(claude_pid || true)"
 if [[ ! "$SESSION" =~ ^[0-9]+-[0-9]+$ ]]; then
     printf '{"Authorization":"Bearer %s"}\n' "$TOKEN"
     exit 0
