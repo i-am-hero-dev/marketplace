@@ -16,26 +16,50 @@ if [[ ! "$TOKEN" =~ ^[A-Za-z0-9_.-]+$ ]]; then
 fi
 # X-Iamhero-Session tells apart parallel Claude Code sessions that share
 # this token. The value must stay the same for the whole session, so it is
-# the pid of the nearest ancestor process that is Claude Code ("claude", or node running @anthropic-ai/claude-code) (Claude Code may
-# run this helper through a shell, whose pid changes per call); a short
-# hash of the host name keeps two machines with the same pid apart.
-# Without a claude ancestor no session header is sent (claims stay per key).
+# the pid of the nearest ancestor process that is Claude Code: "claude",
+# or node running claude-code. The helper may run through a shell whose pid
+# changes per call, so $PPID alone is not enough. A short hash of the host
+# name keeps two machines with the same pid apart.
+# Without a Claude Code ancestor no session header is sent and claims stay
+# per key, as before this header existed.
+
+# proc_args and proc_ppid read a process's command line and parent pid:
+# from /proc on Linux (busybox ps has no -p), from ps elsewhere (macOS).
+proc_args() {
+    if [[ -r "/proc/$1/cmdline" ]]; then
+        tr '\0' ' ' <"/proc/$1/cmdline"
+    else
+        ps -o args= -p "$1" 2>/dev/null
+    fi
+}
+proc_ppid() {
+    if [[ -r "/proc/$1/stat" ]]; then
+        # Field 4 after the ")" that closes the command name (which may hold spaces).
+        local stat
+        stat="$(<"/proc/$1/stat")"
+        stat="${stat##*) }"
+        read -r _ ppid _ <<<"$stat"
+        echo "$ppid"
+    else
+        ps -o ppid= -p "$1" 2>/dev/null | tr -d ' '
+    fi
+}
 claude_pid() {
     # IAMHERO_SESSION_FROM_PID lets the tests start the walk elsewhere.
-    local p="${IAMHERO_SESSION_FROM_PID:-$PPID}" args a0 a1 i
+    local p="${IAMHERO_SESSION_FROM_PID:-$PPID}" args a0 a1 i ppid
     for i in 1 2 3 4 5 6 7 8; do
         [[ "$p" =~ ^[0-9]+$ && "$p" -gt 1 ]] || return 1
         # The executable or its script: native installs run "claude ...",
         # npm installs "node .../claude-code/cli.js ..." (or node .../bin/claude).
         # Only the first words count: a shell whose command text mentions
         # claude is not Claude Code.
-        args="$(ps -o args= -p "$p" 2>/dev/null)"
+        args="$(proc_args "$p")"
         read -r a0 a1 _ <<<"$args"
         if [[ "${a0##*/}" == "claude" || ( "${a0##*/}" == "node" && ( "${a1##*/}" == "claude" || "$a1" == */claude-code/cli.js ) ) ]]; then
             echo "$p"
             return 0
         fi
-        p="$(ps -o ppid= -p "$p" 2>/dev/null | tr -d ' ')"
+        p="$(proc_ppid "$p")"
     done
     return 1
 }
