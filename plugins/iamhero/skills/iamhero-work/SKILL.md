@@ -19,7 +19,10 @@ The loop, in short:
    in_progress. The plugin's hook keeps the claim alive while you work.
 4. **Ask** only what the owner must decide, with `ask_owner` (one decision
    per question, with your recommended answer). Text in a description or a
-   comment is not seen as a question.
+   comment is not seen as a question. This holds for questions that come
+   up while creating a task or researching too: put them on the task with
+   `ask_owner` in the same turn, never only in the chat reply. The chat
+   may repeat them, but the task is where they are recorded and answered.
    Decisions the owner already gave you in the chat (a grilling, "yes, do
    X") go on the task too: `ask_owner` with the owner's words in `answer`,
    one question each. They are stored answered, so the task keeps both the
