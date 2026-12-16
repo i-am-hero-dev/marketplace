@@ -102,6 +102,23 @@ messaging socket. That protocol is not documented by Anthropic: the channel
 checks the session's `peerProtocol` and stays silent on a version it does
 not know (the messages wait on the hub).
 
+## 5b. Codex and Pi (only if the user uses them; ask first)
+
+The background runner (`iamhero serve`, step 1) also carries the owner's
+messages to Codex and Pi sessions on this machine. Each is off until the
+user agrees:
+- Codex CLI 0.178+ (`codex --version`): `~/.local/bin/iamhero codex on`.
+  Every thread open in a Codex TUI then shows on the Sessions page; a
+  message starts a turn there and the turn's final answer is the reply.
+  Off again: `iamhero codex off`.
+- Pi 1.10+ (`pi --version`): `~/.local/bin/iamhero pi install` writes
+  `~/.pi/agent/extensions/iamhero.ts` (nothing else in Pi's folders is
+  touched). Open Pi sessions pick it up after `/reload`. Off again:
+  `iamhero pi uninstall`.
+`~/.local/bin/iamhero doctor` shows both ("codex channel", "pi extension").
+If the binary says the command is unknown, it is older than these: run
+step 1 again to update it.
+
 ## 6. Check
 
 Ask the user to open a new terminal and start claude the chosen way. Then:
