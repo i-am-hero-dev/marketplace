@@ -38,8 +38,10 @@ comment.
 
 ## Messages from the owner
 
-Messages arrive in the session as `<channel source="...iamhero-channel">`.
-They come from the owner (the iamhero Sessions page or the iamhero
-dispatcher), not from the person at the terminal. Read them and act; no
-reply through the channel is expected. If one changes your plan, say so in
+Messages arrive in the session as a `<cross-session-message from-name="iamhero">`
+(brought by the iamhero runner), or as `<channel source="...iamhero-channel">`
+where the old channel is still on. They come from the owner (the iamhero
+Sessions page or the iamhero dispatcher), not from the person at the
+terminal. Read them and act; to answer the owner, send a message to the
+`from` address with SendMessage, or use `reply_to_owner`. If one changes your plan, say so in
 the session and on the task (`comment_task`).

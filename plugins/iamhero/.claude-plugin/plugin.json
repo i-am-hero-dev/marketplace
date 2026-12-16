@@ -1,8 +1,8 @@
 {
   "name": "iamhero",
   "displayName": "iamhero",
-  "version": "0.1.0-fbc7a3e",
-  "description": "iamhero for Claude Code: task tools (MCP), session hook, and a channel that pushes the owner's messages into the session",
+  "version": "0.1.0-1c5372a",
+  "description": "iamhero for Claude Code: task tools (MCP) and the session hook; the iamhero runner brings the owner's messages into sessions",
   "author": {
     "name": "iamhero",
     "url": "https://iamhero.dev"
@@ -20,18 +20,6 @@
       "type": "http",
       "url": "https://iamhero.dev/mcp",
       "headersHelper": "\"${CLAUDE_PLUGIN_ROOT}\"/scripts/mcp-headers"
-    },
-    "iamhero-channel": {
-      "command": "${CLAUDE_PLUGIN_ROOT}/scripts/iamhero-run",
-      "args": [
-        "channel"
-      ]
     }
-  },
-  "channels": [
-    {
-      "server": "iamhero-channel",
-      "displayName": "iamhero"
-    }
-  ]
+  }
 }

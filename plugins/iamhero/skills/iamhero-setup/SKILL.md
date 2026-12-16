@@ -1,6 +1,6 @@
 ---
 name: iamhero-setup
-description: Set up iamhero on this machine, or repair a setup — install the iamhero CLI, get the machine's token by a browser code, allow the iamhero channel in Claude Code managed settings, turn on plugin auto-update, and choose how claude starts with the channel. Safe to run again: it checks every step and fixes only what is missing or broken. Use when the user says "set up iamhero", "iamhero setup", "connect this machine to iamhero", "fix iamhero", "iamhero doesn't update / messages don't arrive", after installing the iamhero plugin, or when the iamhero MCP/hook/channel reports a missing token or binary.
+description: Set up iamhero on this machine, or repair a setup — install the iamhero CLI and its background runner, get the machine's token and runner pairing by one browser code, let the runner deliver the owner's messages into Claude Code, Codex and Pi sessions, and turn on plugin auto-update. The old iamhero channel is set up only when the user asks for it. Safe to run again: it checks every step and fixes only what is missing or broken. Use when the user says "set up iamhero", "iamhero setup", "connect this machine to iamhero", "fix iamhero", "iamhero doesn't update / messages don't arrive", after installing the iamhero plugin, or when the iamhero MCP/hook/channel reports a missing token or binary.
 ---
 
 # iamhero setup (and repair)
@@ -23,9 +23,10 @@ checks its sha256 against the hub and, on macOS, the iamhero Developer ID
 signature. A failed check installs nothing: report the message, don't retry
 around it. macOS and Linux only.
 
-## 2. Token
+## 2. Token and runner (one browser code)
 
-Skip if `~/.config/iamhero/hook-token` exists and is non-empty.
+Check: `~/.local/bin/iamhero doctor`. Skip this step when it shows
+`ok paired` and `~/.config/iamhero/hook-token` exists and is non-empty.
 
 The login waits for the user to approve a code in the browser, so the user
 runs it themselves. Ask them to type in the Claude Code prompt:
@@ -35,31 +36,31 @@ runs it themselves. Ask them to type in the Claude Code prompt:
 ```
 
 It prints a code and a link; they open the link (logged in to iamhero),
-check the code and approve. The token is saved with mode 0600.
+check the code and approve. The same approval gives the hook token (saved
+with mode 0600) and, on a machine that is not a runner yet, pairs it as a
+runner. If it says "Not paired as a runner: …" (plan limit), tell the user;
+the hook token still works.
 
-## 3. Allow the channel (needs sudo)
-
-Claude Code only accepts the iamhero channel without a confirmation at every
-start when it is on the managed-settings allowlist. The command adds it and
-keeps everything else in the file (also the official channels).
-
-Check first, exactly (do not judge the file by eye: an entry for another
-marketplace, e.g. an old local one, does not count):
+Then install the background runner (`iamhero serve` under launchd on macOS,
+a systemd user service on Linux) and check it:
 
 ```bash
-~/.local/bin/iamhero setup allowlist --check
+~/.local/bin/iamhero install && ~/.local/bin/iamhero doctor
 ```
 
-Exit 0 means done; skip this step. Otherwise ask the user to run (it asks
-for their password):
+`doctor` must show `ok session relay`: the runner is what brings the
+owner's messages into the sessions on this machine.
 
-```
-! sudo ~/.local/bin/iamhero setup allowlist
-```
+## 3. Let the runner's messages in
 
-macOS: `/Library/Application Support/ClaudeCode/managed-settings.json`;
-Linux: `/etc/claude-code/managed-settings.json`. To undo, remove the
-`iamhero` entry from that file.
+Claude Code treats a message from the runner like one from another local
+session. A session started with `--dangerously-skip-permissions` holds such
+messages ("Held peer message") until the user approves each one, unless
+Claude Code's setting "Messages from your other sessions" is accept
+(`crossSessionInbound: "accept"`). It lets any local session write into the
+user's sessions without asking, so it is the user's call: explain that, and
+if they want it, they set it themselves in `/config` → Messaging. Never
+change it for them. Sessions without bypass mode do not need it.
 
 ## 4. Plugin auto-update
 
@@ -77,30 +78,14 @@ prompt: `/plugin` → Marketplaces → iamhero → Enable auto-update. (Setting
 From then on each start of Claude Code fetches a new plugin version; a
 running session picks it up after `/reload-plugins` or a restart.
 
-## 5. How claude starts with the channel
+## 5. How claude starts
 
-Messages from iamhero only reach a session started with the channel. Ask the
-user which they want (use AskUserQuestion), show the exact line, and add it to
-their shell rc file (`~/.zshrc` or `~/.bashrc`) only after they choose:
-
-1. **Every `claude` gets the channel** (recommended):
-   `alias claude='IAMHERO_CHANNEL=1 command claude --channels plugin:iamhero@iamhero'`
-2. **A separate command**, plain `claude` stays as it is:
-   `alias claudec='IAMHERO_CHANNEL=1 claude --channels plugin:iamhero@iamhero'`
-3. **Nothing**: they start it by hand with the flag and `IAMHERO_CHANNEL=1`.
-
-`IAMHERO_CHANNEL=1` tells the channel it was really loaded (without the flag
-Claude Code would drop its messages, so it then stays silent). Do not add
-`--dangerously-skip-permissions` unless the user asks for it.
-
-**Channels switched off by the organisation.** If the session log or banner
-says `channels not enabled by org policy`, the allowlist cannot help. Offer
-the socket mode instead: the same alias without the flag,
-`alias claude='IAMHERO_CHANNEL=socket command claude'`. Messages then arrive
-as `<cross-session-message from-name="iamhero">` through the session's local
-messaging socket. That protocol is not documented by Anthropic: the channel
-checks the session's `peerProtocol` and stays silent on a version it does
-not know (the messages wait on the hub).
+No flags are needed for iamhero: any `claude` session on the machine gets the
+owner's messages through the runner. If the user's rc file (`~/.zshrc`,
+`~/.bashrc`) has an old alias with `IAMHERO_CHANNEL=…` or
+`--channels plugin:iamhero@iamhero`, offer to comment it out (keep it for
+rollback) and add the same alias without those parts, e.g.
+`alias claude='command claude'`. Change the file only after they agree.
 
 ## 5b. Codex and Pi (only if the user uses them; ask first)
 
@@ -121,11 +106,28 @@ step 1 again to update it.
 
 ## 6. Check
 
-Ask the user to open a new terminal and start claude the chosen way. Then:
-- no "development channels" confirmation, and the banner lists
-  `plugin:iamhero@iamhero`;
-- `/mcp` shows `iamhero` and `iamhero-channel` connected;
-- the session appears on https://iamhero.dev/sessions marked "instant".
+Ask the user to open a new terminal and start claude. Then:
+- `/mcp` shows `iamhero` connected;
+- the session appears on https://iamhero.dev/sessions;
+- a message sent there from the Sessions page shows up in the session.
+
+## The channel (only when the user asks for it)
+
+The `iamhero-channel` MCP server is the older way to get messages and stays
+as a fallback (for example if Claude Code changes its local messaging). The
+plugin no longer starts it. When the user asks for it, write
+`~/.config/iamhero/channel-mcp.json` (replace HOME with their home folder):
+
+```json
+{"mcpServers":{"iamhero-channel":{"command":"HOME/.local/bin/iamhero","args":["channel"],"env":{"IAMHERO_CHANNEL":"socket"}}}}
+```
+
+and start Claude with it, e.g. an alias the user agrees to:
+`alias claudec='command claude --mcp-config ~/.config/iamhero/channel-mcp.json'`.
+Messages then come through the channel's own socket (`iamhero-<pid>.sock`).
+Off again: drop the flag (or delete the file). The runner can stay on: the
+hub hands each message to one consumer only. `iamhero setup allowlist` (sudo) is only for the
+`--channels` mode and is not needed for this socket mode.
 
 ## After setup
 
