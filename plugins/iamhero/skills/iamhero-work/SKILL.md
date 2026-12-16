@@ -117,6 +117,10 @@ mentioned or a request is posted in the room of a task you hold.
   arrives in full as a notification. Your answer to a notification goes to
   the owner only.
 
+## Pages for decisions
+
+When the owner has to choose or review something visual (a gallery of frames, a list of lines to approve), build one self-contained HTML page and publish it to the task instead of a local file: `page_upload_url {"task_key","title"}`, then `curl -F file=@page.html <upload_url>`. The owner opens it from the task page (a Pages panel); the answer carries `url`. Rules: UTF-8 .html, max 15 MB, 20 per task, everything inlined (images and fonts as `data:` URLs). It runs in a sandbox: no network, no external resources, no forms, no `eval`, no storage. Anyone with the `url` can read it: no secrets. Saving the owner's answers from the page is not available yet; ask in chat or with `ask_owner` until it is.
+
 ## When a tool or field seems missing
 
 Claude Code reads the MCP tool list once, when it connects. A tool added
