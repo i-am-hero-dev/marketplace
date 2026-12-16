@@ -45,10 +45,40 @@ Sessions page or the iamhero dispatcher), not from the person at the
 terminal. Read them and act; to answer the owner, send a message to the
 `from` address with SendMessage, or use `reply_to_owner`.
 
-To talk to another session (also on another machine), call
-`send_session_message` with your own session id in `from_session_id`. The
-other session is told who wrote, and its answer comes back to you as a
-message; your next answer goes back to it the same way. Messages that start
-`[from session …]` or `[answer from session …]` come from such a session,
-not from the owner. If one changes your plan, say so in
-the session and on the task (`comment_task`).
+## Talking to other sessions
+
+Another session (Claude Code, Codex or Pi, also on another machine) is
+reached through the hub, never through the database:
+
+- **Find it**: `list_sessions {"machine":"laptop","query":"setup"}`. machine
+  is part of the machine name; query matches the name, folder, branch, held
+  task key or id. Ended sessions are hidden unless `include_ended`.
+- **Send**: `send_session_message` with your own session id in
+  `from_session_id`, and either `session_id` or `to {machine, query}`.
+  `to` must match exactly one open session; several or none is an error
+  that lists the candidates, and nothing is sent.
+- **Check**: `get_session_message {"message_id":…}` returns the state:
+  `queued` → `leased` → `delivered` → `seen` (the session's model has it),
+  or `uncertain`. It also shows how the message went (`via`: runner or
+  channel), the times, and the answers that came back. Check it before you
+  say the message did or did not arrive.
+- **Answers**: the other session is told who wrote. Its answer comes back
+  to you as `[answer from session …]`. An answer to an answer is not
+  forwarded (this stops loops), so to continue, send a new message.
+  Messages that start `[from session …]` or `[answer from session …]`
+  come from a session, not from the owner. If one changes your plan, say
+  so in the session and on the task (`comment_task`).
+- **Steer**: put `!steer ` in front of the text to ask for it to go into
+  the receiver's running turn instead of after it.
+- **Limits**: one sender may send 20 messages a minute, and one receiver
+  takes 60 an hour. A refusal says how long to wait, and the message is not
+  queued: wait, do not retry in a loop. MCP and API calls are limited per
+  token (300 a minute, or 1200 on the advanced level); a 429 means wait.
+
+## When a tool or field seems missing
+
+Claude Code reads the MCP tool list once, when it connects. A tool added
+on the server later (or a new field of an old tool) is not in the session
+until the user reconnects the iamhero server with `/mcp` (or starts a new
+session). Ask for that instead of working around it with curl or the
+database.
