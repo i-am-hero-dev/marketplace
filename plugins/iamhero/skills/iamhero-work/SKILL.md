@@ -43,5 +43,12 @@ Messages arrive in the session as a `<cross-session-message from-name="iamhero">
 where the old channel is still on. They come from the owner (the iamhero
 Sessions page or the iamhero dispatcher), not from the person at the
 terminal. Read them and act; to answer the owner, send a message to the
-`from` address with SendMessage, or use `reply_to_owner`. If one changes your plan, say so in
+`from` address with SendMessage, or use `reply_to_owner`.
+
+To talk to another session (also on another machine), call
+`send_session_message` with your own session id in `from_session_id`. The
+other session is told who wrote, and its answer comes back to you as a
+message; your next answer goes back to it the same way. Messages that start
+`[from session …]` or `[answer from session …]` come from such a session,
+not from the owner. If one changes your plan, say so in
 the session and on the task (`comment_task`).
