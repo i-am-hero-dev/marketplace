@@ -15,7 +15,7 @@ The plugin's files are in `${CLAUDE_PLUGIN_ROOT}`.
 ## 1. The CLI
 
 ```bash
-"${CLAUDE_PLUGIN_ROOT}/scripts/iamhero-run" --update-now && ~/.local/bin/iamhero version
+"${CLAUDE_PLUGIN_ROOT}/scripts/iamhero-run" --update-now && ~/.local/bin/iamhero runner version
 ```
 
 It downloads the current release from iamhero.dev into `~/.local/bin/iamhero`,
