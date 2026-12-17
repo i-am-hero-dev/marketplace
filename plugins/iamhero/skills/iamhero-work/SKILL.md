@@ -136,8 +136,33 @@ mentioned or a request is posted in the room of a task you hold.
 `version`. `source: unavailable` means that file exists but was never valid or
 readable: no set is in force, and you must not assume one. `stale: true` means
 the repo file cannot be read now and the last valid read is shown. You cannot
-change tiers; the owner does. For now they are information only: nothing is
-held back or allowed because of them yet.
+change tiers; the owner does. With the project's `gates` switch off they are
+information only. With it on: auto-merge holds an agent PR unless the tier in
+force allows it (a comment on the task names the tier and the files); an agent
+moving a task to `done` is refused (403) when its tier has `person_check`, so
+move it to review and let the owner close it; a parent with such a tier stays
+open after its last subtask. Your run prompt names the task's tier and the
+paths of the other tiers: stay out of those paths unless the task needs them,
+and say so in `report_progress` when you must touch them. The actual tier is
+read from the diff by code, never from what you report. Right after you hand a task
+over for review its tier is still being read: closing it is refused (403) until
+that read is done, so leave the closing to the owner.
+
+`get_task` returns `tier` for a task of a project with a confirmed repo: the
+`effective` name(s) and whose value it is (`from`: owner, actual, predicted),
+`known` (false: do not rely on it, the diff is not read yet or not readable, or
+the name left the set), the flags `automerge`, `person_check`, `split`, the
+`predicted` guess, the owner's value, the `actual` set with `actual_state`, a
+`mismatch` mark (information only) and the `history`. You cannot set any of it:
+the owner does, on the task page. `list_tasks {"tier":"<name>"}` filters by the
+effective tier; `"unknown"` finds tasks without a tier known for gating. A name also matches a task whose diff is pending or unavailable by its predicted name, although that task is unknown for gating: check `known` in `get_task` before relying on it.
+
+A new task may get its `predicted` tier by itself (the owner switches this on): a
+model reads its title, description and scenarios once, shortly after creation;
+fewer than 5 words of description, or an owner's tier, means no guess. When no
+single tier fits, the task has no predicted tier and carries an owner question
+proposing subtasks; they are created only when the owner accepts it. So write a
+real description when you create a task, and do not try to answer that question.
 
 ## Pages for decisions
 
