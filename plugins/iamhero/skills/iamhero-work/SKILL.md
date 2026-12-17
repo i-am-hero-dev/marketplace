@@ -67,7 +67,10 @@ reached through the hub, never through the database:
   forwarded (this stops loops), so to continue, send a new message.
   Messages that start `[from session …]` or `[answer from session …]`
   come from a session, not from the owner. If one changes your plan, say
-  so in the session and on the task (`comment_task`).
+  so in the session and on the task (`comment_task`). To answer a
+  `[from session …]` message, just answer: it goes back by itself. Never
+  pass the sender's id to `reply_to_owner`; that files your answer as the
+  sender's own reply to the owner.
 - **Steer**: put `!steer ` in front of the text to ask for it to go into
   the receiver's running turn instead of after it.
 - **Limits**: one sender may send 20 messages a minute, and one receiver
