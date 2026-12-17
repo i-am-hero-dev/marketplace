@@ -29,7 +29,11 @@ The loop, in short:
    question and the decision. Only what the owner said, never your guess.
 5. **Hand over**: `report_progress` with `state: ready_for_review` and one
    answer per acceptance scenario with real evidence (test or command
-   output), then `release_task`. Do not set `done` on your own unreviewed
+   output), then `release_task`. While you hold a task you may add a
+   scenario (send the existing ones unchanged with their ids, the new one
+   without), never change or remove one; one you add yourself is marked
+   `added_during_work` and counts only after the owner accepts it.
+   Do not set `done` on your own unreviewed
    work. Once a review comes back OK with no open points, the task goes to
    `done` right away (the reviewer sets it; if not, you do), so tasks do not
    pile up in review.
