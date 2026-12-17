@@ -56,7 +56,9 @@ reached through the hub, never through the database:
 - **Send**: `send_session_message` with your own session id in
   `from_session_id`, and either `session_id` or `to {machine, query}`.
   `to` must match exactly one open session; several or none is an error
-  that lists the candidates, and nothing is sent.
+  that lists the candidates, and nothing is sent. A result with `warning`
+  means the session has ended: nobody reads the message until it is
+  resumed. Send it to one of `open_alternatives` instead.
 - **Check**: `get_session_message {"message_id":…}` returns the state:
   `queued` → `leased` → `delivered` → `seen` (the session's model has it),
   or `uncertain`. It also shows how the message went (`via`: runner or
