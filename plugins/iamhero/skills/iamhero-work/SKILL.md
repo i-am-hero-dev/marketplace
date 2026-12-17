@@ -29,7 +29,10 @@ The loop, in short:
    question and the decision. Only what the owner said, never your guess.
 5. **Hand over**: `report_progress` with `state: ready_for_review` and one
    answer per acceptance scenario with real evidence (test or command
-   output), then `release_task`. Never set `done`: that is the owner's.
+   output), then `release_task`. Do not set `done` on your own unreviewed
+   work. Once a review comes back OK with no open points, the task goes to
+   `done` right away (the reviewer sets it; if not, you do), so tasks do not
+   pile up in review.
 6. **Before saying "done"**: `get_task` again. A reviewer may have moved it
    back to todo with a `review: back` comment; fix those points first.
 
