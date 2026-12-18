@@ -53,7 +53,9 @@ answers "awaiting review" for up to 30 minutes, until the verdict. Do not
 create tasks only to work on them yourself right away. If the owner explicitly
 asked for the task, pass `owner_asked` with a short quote of the request (the
 review is skipped and the owner sees the quote); never set it for a task you
-thought of yourself.
+thought of yourself. `get_task` shows the outcome as `prd_review` (fits,
+partly: scope rewritten, not_now: parked, against: cancelled, each with the
+reason). Only the owner can reverse a verdict. When the PRD changes, `prd_review.proposal` shows what the reviewer would now say; it moves nothing.
 
 ## Messages from the owner
 
