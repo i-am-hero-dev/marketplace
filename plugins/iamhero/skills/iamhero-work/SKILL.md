@@ -200,11 +200,11 @@ the owner does, on the task page. `list_tasks {"tier":"<name>"}` filters by the
 effective tier; `"unknown"` finds tasks without a tier known for gating. A name also matches a task whose diff is pending or unavailable by its predicted name, although that task is unknown for gating: check `known` in `get_task` before relying on it.
 
 A new task may get its `predicted` tier by itself (the owner switches this on): a
-model reads its title, description and scenarios once, shortly after creation;
-fewer than 5 words of description, or an owner's tier, means no guess. When no
-single tier fits, the task has no predicted tier and carries an owner question
-proposing subtasks; they are created only when the owner accepts it. So write a
-real description when you create a task, and do not try to answer that question.
+model reads its title, description and scenarios at once on creation, and again
+if they change in the first 3 minutes (create the task, then add scenarios);
+fewer than 5 words of description, or an owner's tier, means no guess. A task
+that mixes tiers takes the strictest tier of its parts and nobody is asked. So
+write a real description when you create a task.
 
 ## Pages for decisions
 
