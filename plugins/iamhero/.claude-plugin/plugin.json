@@ -1,7 +1,7 @@
 {
   "name": "iamhero",
   "displayName": "iamhero",
-  "version": "0.1.0-70d639f7",
+  "version": "0.1.0-04c2b125",
   "description": "iamhero for Claude Code: task tools (MCP) and the session hook; the iamhero runner brings the owner's messages into sessions",
   "author": {
     "name": "iamhero",
