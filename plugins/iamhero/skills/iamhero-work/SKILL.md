@@ -35,6 +35,12 @@ The loop, in short:
    X") go on the task too: `ask_owner` with the owner's words in `answer`,
    one question each. They are stored answered, so the task keeps both the
    question and the decision. Only what the owner said, never your guess.
+   A task with an unanswered owner question cannot go to done: the move is
+   refused and names the open questions, also after a reviewer's OK and when
+   the last subtask of a parent finishes (the parent then stays open with a
+   comment listing them). Do not work around it; wait for the answers. The
+   system's "Split it into subtasks?" offer is the exception: it never blocks
+   and closes itself when the task gets subtasks or is closed.
 5. **Hand over**: `report_progress` with `state: ready_for_review` and one
    answer per acceptance scenario with real evidence (test or command
    output), then `release_task`. While you hold a task you may add a
