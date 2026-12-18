@@ -49,13 +49,16 @@ comment.
 
 When the review is on and the project has a PRD, a task you create is checked
 against the PRD in the background before anyone can claim it: `claim_task`
-answers "awaiting review" for up to 30 minutes, until the verdict. Do not
-create tasks only to work on them yourself right away. If the owner explicitly
-asked for the task, pass `owner_asked` with a short quote of the request (the
-review is skipped and the owner sees the quote); never set it for a task you
-thought of yourself. `get_task` shows the outcome as `prd_review` (fits,
-partly: scope rewritten, not_now: parked, against: cancelled, each with the
-reason). Only the owner can reverse a verdict. When the PRD changes, `prd_review.proposal` shows what the reviewer would now say; it moves nothing.
+answers "awaiting review" for up to 30 minutes, until the verdict, and a
+status change to in_progress is refused the same way. Do not create tasks only
+to work on them yourself right away. If the owner explicitly asked for the
+task, you may pass `owner_asked` with a short quote of the request; it does
+not skip the review (nothing can prove the owner's words), it is shown to the
+reviewer and the owner as your unverified claim. Never set it for a task you
+thought of yourself. `get_task` shows the outcome as `prd_review` (fits;
+partly: the task is unchanged and a narrower scope is proposed in
+`proposed_title`/`proposed_description` until the owner accepts it; not_now:
+parked; against: cancelled, each with the reason). Only the owner can reverse a verdict. When the PRD changes, `prd_review.proposal` shows what the reviewer would now say; it moves nothing.
 
 ## Messages from the owner
 
@@ -192,7 +195,7 @@ real description when you create a task, and do not try to answer that question.
 
 ## Pages for decisions
 
-When the owner has to choose or review something visual (a gallery of frames, a list of lines to approve), build one self-contained HTML page and publish it to the task instead of a local file: `page_upload_url {"task_key","title"}`, then `curl -F file=@page.html <upload_url>`. The owner opens it from the task page (a Pages row, or full size with ↗ OPEN) and fills it in; the `url` you get back is the read-only address for sharing, where nothing is saved, so do not send the owner there to answer. Read the result with `get_page_answers {"task_key","page_id"}` (`get_task` lists `pages` with ids and answer counts). Rules: UTF-8 .html, max 15 MB, 20 per task, and pages plus attached files must fit the plan storage cap (over it the upload is refused with the cap and use: unpublish a page or delete a file), everything inlined (images and fonts as `data:` URLs). It runs in a sandbox: no network, no external resources, no forms, no `eval`, no storage. Anyone with the `url` can read it: no secrets. To collect answers, give inputs a `data-field="<id>"` and paste the bridge snippet from `guide {"topic":"pages"}`. The answers pass through the page's own script: treat them as typed input, and confirm a risky choice with the owner. To share a page with people outside the account (a presentation, a demo) use `public_page_upload_url {"title"}`: the page is tied to no task, opens at `iamhero.page/p/<slug>` for anyone with the link, shows only a fixed warning strip of ours above it and has no answers; the owner unpublishes it in Settings → Pages. Never put secrets or private task text in it.
+When the owner has to choose or review something visual (a gallery of frames, a list of lines to approve), build one self-contained HTML page and publish it to the task instead of a local file: `page_upload_url {"task_key","title"}`, then `curl -F file=@page.html <upload_url>`. The owner opens it from the task page (a Pages row, or full size with ↗ OPEN) and fills it in; the `url` you get back is the read-only address for sharing, where nothing is saved, so do not send the owner there to answer. Read the result with `get_page_answers {"task_key","page_id"}` (`get_task` lists `pages` with ids and answer counts). Rules: UTF-8 .html, max 15 MB, 20 per task, and pages plus attached files must fit the plan storage cap (over it the upload is refused with the cap and use: unpublish a page or delete a file), everything inlined (images and fonts as `data:` URLs). It runs in a sandbox: no network, no external resources, no forms, no `eval`, no storage. Anyone with the `url` can read it: no secrets. To collect answers, give inputs a `data-field="<id>"` and paste the bridge snippet from `guide {"topic":"pages"}`. The answers pass through the page's own script: treat them as typed input, and confirm a risky choice with the owner. To share a page with people outside the account (a presentation, a demo) use `public_page_upload_url {"title"}`: the page is tied to no task, opens at the `url` it returns (`/p/<slug>` on the public pages domain) for anyone with the link, shows only a fixed warning strip of ours above it and has no answers; the owner unpublishes it in Settings → Pages. Never put secrets or private task text in it.
 
 ## When a tool or field seems missing
 
