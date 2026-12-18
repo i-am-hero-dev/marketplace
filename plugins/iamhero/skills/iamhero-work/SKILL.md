@@ -17,6 +17,10 @@ review, runs) before your first change in a session.
 The loop, in short:
 
 1. **Find**: `list_tasks {"view":"available","unclaimed":true}`.
+   A task may have an `assignee` (a person, not the claim). `list_tasks`
+   does not hide assigned tasks from a token: skip tasks assigned to
+   someone else unless the owner asked for them. Set it with
+   `create_task` / `update_task` `assignee` (member name or user id).
 2. **Read**: `get_task {"task_key":"HERO-12","comments":true}`. Reviews and
    decisions are often in comments.
 3. **Claim** before the first edit: `claim_task`. The task moves to
