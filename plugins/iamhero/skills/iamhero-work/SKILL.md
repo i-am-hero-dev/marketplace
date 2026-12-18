@@ -26,7 +26,9 @@ The loop, in short:
 3. **Claim** before the first edit: `claim_task`. The task moves to
    in_progress. The plugin's hook keeps the claim alive while you work.
 4. **Ask** only what the owner must decide, with `ask_owner` (one decision
-   per question, with your recommended answer). Text in a description or a
+   per question, with your recommended answer). A proposal with several
+   parts is several `ask_owner` questions, one per part, each with a short
+   recommended answer; a clearly safe answer is decided, not asked. Text in a description or a
    comment is not seen as a question. This holds for questions that come
    up while creating a task or researching too: put them on the task with
    `ask_owner` in the same turn, never only in the chat reply. The chat
@@ -39,8 +41,9 @@ The loop, in short:
    refused and names the open questions, also after a reviewer's OK and when
    the last subtask of a parent finishes (the parent then stays open with a
    comment listing them). Do not work around it; wait for the answers. The
-   system's "Split it into subtasks?" offer is the exception: it never blocks
-   and closes itself when the task gets subtasks or is closed.
+   system's old "Split it into subtasks?" offer is the exception: it never blocks
+   and is closed by the system (a mixed task now takes the strictest tier of its
+   parts and nothing is asked).
 5. **Hand over**: `report_progress` with `state: ready_for_review` and one
    answer per acceptance scenario with real evidence (test or command
    output), then `release_task`. While you hold a task you may add a
@@ -205,7 +208,7 @@ real description when you create a task, and do not try to answer that question.
 
 ## Pages for decisions
 
-When the owner has to choose or review something visual (a gallery of frames, a list of lines to approve), build one self-contained HTML page and publish it to the task instead of a local file: `page_upload_url {"task_key","title"}`, then `curl -F file=@page.html <upload_url>`. The owner opens it from the task page (a Pages row, or full size with ↗ OPEN) and fills it in; the `url` you get back is the read-only address for sharing, where nothing is saved, so do not send the owner there to answer. Read the result with `get_page_answers {"task_key","page_id"}` (`get_task` lists `pages` with ids and answer counts). Rules: UTF-8 .html, max 15 MB, 20 per task, and pages plus attached files must fit the plan storage cap (over it the upload is refused with the cap and use: unpublish a page or delete a file), everything inlined (images and fonts as `data:` URLs). It runs in a sandbox: no network, no external resources, no forms, no `eval`, no storage. Anyone with the `url` can read it: no secrets. To collect answers, give inputs a `data-field="<id>"` and paste the bridge snippet from `guide {"topic":"pages"}`. The answers pass through the page's own script: treat them as typed input, and confirm a risky choice with the owner. To share a page with people outside the account (a presentation, a demo) use `public_page_upload_url {"title"}`: the page is tied to no task, opens at the `url` it returns (`/p/<slug>` on the public pages domain) for anyone with the link, shows only a fixed warning strip of ours above it and has no answers; the owner unpublishes it in Settings → Pages. Never put secrets or private task text in it. To fix a page you already published, do not publish a second one: pass its `page_id` to `page_upload_url` (task page) or `public_page_upload_url` (public page) and upload again; the url and `page_id` stay the same, the version goes up, and answers of fields still in the new file are kept. `list_public_pages` shows the public pages already published (page_id, title, url), so look there before publishing one. `delete_page {"task_key","page_id"}` removes a stale task page; a public page needs `delete_page {"page_id","confirm":true}`. There is no undo.
+When the owner has to choose or review something visual (a gallery of frames, a list of lines to approve), build one self-contained HTML page and publish it to the task instead of a local file: `page_upload_url {"task_key","title"}`, then `curl -F file=@page.html <upload_url>`. The owner opens it from the task page (a Pages row, or full size with ↗ OPEN) and fills it in; the `url` you get back is the read-only address for sharing, where nothing is saved, so do not send the owner there to answer. Read the result with `get_page_answers {"task_key","page_id"}` (`get_task` lists `pages` with ids and answer counts). Rules: UTF-8 .html, max 15 MB, 20 per task, and pages plus attached files must fit the plan storage cap (over it the upload is refused with the cap and use: unpublish a page or delete a file), everything inlined (images and fonts as `data:` URLs). It runs in a sandbox: no network, no external resources, no forms, no `eval`, no storage. Anyone with the `url` can read it: no secrets. To collect answers, give inputs a `data-field="<id>"` and paste the bridge snippet from `guide {"topic":"pages"}`. The answers pass through the page's own script: treat them as typed input, and confirm a risky choice with the owner. To share a page with people outside the account (a presentation, a demo) use `public_page_upload_url {"title"}`: the page is tied to no task, opens at the `url` it returns (`/p/<slug>` on the public pages domain) for anyone with the link, shows only a fixed warning strip of ours above it and has no answers; the owner unpublishes it in Settings → Pages. Never put secrets or private task text in it. To fix a page you already published, do not publish a second one: pass its `page_id` to `page_upload_url` (task page) or `public_page_upload_url` (public page) and upload again; the url and `page_id` stay the same, the version goes up, and answers of fields still in the new file are kept.
 
 ## When a tool or field seems missing
 
