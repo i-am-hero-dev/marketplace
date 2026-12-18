@@ -5,6 +5,10 @@ description: How to work on iamhero tasks as an agent — find, claim, report pr
 
 # Working on iamhero tasks
 
+If the iamhero tools are missing in your session, or you are asked to connect
+an agent (Codex, Cursor, ...) to iamhero, load the `iamhero-setup` skill first:
+it has the OAuth steps for each client. Never invent a token scheme.
+
 The iamhero MCP server (tools `mcp__plugin_iamhero_iamhero__*`) is the
 tracker. Its `guide` tool has the full reference with a JSON example for
 every tool: call `guide` (or one topic: workflow, reports, scenarios,
@@ -42,6 +46,14 @@ The loop, in short:
 
 Findings for later become their own tasks (`create_task`), not lines in a
 comment.
+
+When the review is on and the project has a PRD, a task you create is checked
+against the PRD in the background before anyone can claim it: `claim_task`
+answers "awaiting review" for up to 30 minutes, until the verdict. Do not
+create tasks only to work on them yourself right away. If the owner explicitly
+asked for the task, pass `owner_asked` with a short quote of the request (the
+review is skipped and the owner sees the quote); never set it for a task you
+thought of yourself.
 
 ## Messages from the owner
 
@@ -131,6 +143,14 @@ mentioned or a request is posted in the room of a task you hold.
   arrives in full as a notification. Your answer to a notification goes to
   the owner only.
 
+## Project PRD
+
+`get_project` returns `prd`, the owner's product document, and `prd_origin`
+(`saved_at`, `saved_by_type`, `saved_by`, `reason`): who saved the PRD in force
+and why. After you propose a PRD with `propose_prd`, it stays a draft until the
+owner accepts it; then the reason reads "accepted draft from <you>: <your note>".
+You never write the PRD yourself.
+
 ## Task tiers
 
 `get_project` returns `task_tiers`: the kinds of change this project knows
@@ -170,7 +190,7 @@ real description when you create a task, and do not try to answer that question.
 
 ## Pages for decisions
 
-When the owner has to choose or review something visual (a gallery of frames, a list of lines to approve), build one self-contained HTML page and publish it to the task instead of a local file: `page_upload_url {"task_key","title"}`, then `curl -F file=@page.html <upload_url>`. The owner opens it from the task page (a Pages row, or full size with ↗ OPEN) and fills it in; the `url` you get back is the read-only address for sharing, where nothing is saved, so do not send the owner there to answer. Read the result with `get_page_answers {"task_key","page_id"}` (`get_task` lists `pages` with ids and answer counts). Rules: UTF-8 .html, max 15 MB, 20 per task, everything inlined (images and fonts as `data:` URLs). It runs in a sandbox: no network, no external resources, no forms, no `eval`, no storage. Anyone with the `url` can read it: no secrets. To collect answers, give inputs a `data-field="<id>"` and paste the bridge snippet from `guide {"topic":"pages"}`. The answers pass through the page's own script: treat them as typed input, and confirm a risky choice with the owner. To share a page with people outside the account (a presentation, a demo) use `public_page_upload_url {"title"}`: the page is tied to no task, opens at `iamhero.page/p/<slug>` for anyone with the link, shows only a fixed warning strip of ours above it and has no answers; the owner unpublishes it in Settings → Pages. Never put secrets or private task text in it.
+When the owner has to choose or review something visual (a gallery of frames, a list of lines to approve), build one self-contained HTML page and publish it to the task instead of a local file: `page_upload_url {"task_key","title"}`, then `curl -F file=@page.html <upload_url>`. The owner opens it from the task page (a Pages row, or full size with ↗ OPEN) and fills it in; the `url` you get back is the read-only address for sharing, where nothing is saved, so do not send the owner there to answer. Read the result with `get_page_answers {"task_key","page_id"}` (`get_task` lists `pages` with ids and answer counts). Rules: UTF-8 .html, max 15 MB, 20 per task, and pages plus attached files must fit the plan storage cap (over it the upload is refused with the cap and use: unpublish a page or delete a file), everything inlined (images and fonts as `data:` URLs). It runs in a sandbox: no network, no external resources, no forms, no `eval`, no storage. Anyone with the `url` can read it: no secrets. To collect answers, give inputs a `data-field="<id>"` and paste the bridge snippet from `guide {"topic":"pages"}`. The answers pass through the page's own script: treat them as typed input, and confirm a risky choice with the owner. To share a page with people outside the account (a presentation, a demo) use `public_page_upload_url {"title"}`: the page is tied to no task, opens at `iamhero.page/p/<slug>` for anyone with the link, shows only a fixed warning strip of ours above it and has no answers; the owner unpublishes it in Settings → Pages. Never put secrets or private task text in it.
 
 ## When a tool or field seems missing
 

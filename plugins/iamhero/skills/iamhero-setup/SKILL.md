@@ -1,6 +1,6 @@
 ---
 name: iamhero-setup
-description: Set up iamhero on this machine, or repair a setup — install the iamhero CLI and its background runner, get the machine's token and runner pairing by one browser code, let the runner deliver the owner's messages into Claude Code, Codex and Pi sessions, and turn on plugin auto-update. The old iamhero channel is set up only when the user asks for it. Safe to run again: it checks every step and fixes only what is missing or broken. Use when the user says "set up iamhero", "iamhero setup", "connect this machine to iamhero", "fix iamhero", "iamhero doesn't update / messages don't arrive", after installing the iamhero plugin, or when the iamhero MCP/hook/channel reports a missing token or binary.
+description: Set up iamhero on this machine, connect an agent to the iamhero MCP, or repair a setup — install the iamhero CLI and its background runner, get the machine's token and runner pairing by one browser code, let the runner deliver the owner's messages into Claude Code, Codex and Pi sessions, turn on plugin auto-update, and add the iamhero MCP to other clients (Codex, Cursor, Gemini CLI) by OAuth. The old iamhero channel is set up only when the user asks for it. Safe to run again: it checks every step and fixes only what is missing or broken. Use when the user says "set up iamhero", "iamhero setup", "connect this machine to iamhero", "add iamhero to codex / cursor / another agent", "install the iamhero MCP", "connect iamhero MCP", "iamhero login", "fix iamhero", "iamhero doesn't update / messages don't arrive", after installing the iamhero plugin, or when the iamhero MCP/hook/channel reports a missing token or binary.
 ---
 
 # iamhero setup (and repair)
@@ -103,6 +103,52 @@ user agrees:
 `~/.local/bin/iamhero doctor` shows both ("codex channel", "pi extension").
 If the binary says the command is unknown, it is older than these: run
 step 1 again to update it.
+
+## Other MCP clients (Codex, Cursor, Gemini CLI, ...)
+
+Use this when the user asks to add the iamhero MCP to an agent other than
+Claude Code. The iamhero server (`https://iamhero.dev/mcp`) speaks OAuth 2.1
+with dynamic client registration (S256, scope `tasks:write`; discovery at
+`https://iamhero.dev/.well-known/oauth-authorization-server`). A client that
+supports OAuth logs in by itself in the browser, and the user approves once.
+
+**Which credential belongs where.** `~/.config/iamhero/hook-token` is for the
+Claude Code hook (and the channel) only. An MCP client that supports OAuth
+uses OAuth and never reads that file. Do not put a token in a client's config
+file, in an environment variable such as `IAMHERO_TOKEN`, or in `~/.zshrc` /
+`~/.bashrc`, and do not print or copy the token anywhere. Do not build a token
+scheme from the plugin's `plugin.json` or `scripts/mcp-headers`: they are
+Claude Code's own wiring.
+
+**Codex** (`codex --version`; `codex mcp` needs a Codex with the `mcp` command):
+
+```bash
+codex mcp add iamhero --url https://iamhero.dev/mcp
+```
+
+The OAuth login opens in the browser; the user checks the page and approves.
+Nothing else is written: no token in `~/.codex/config.toml`, no env var, nothing
+in the shell rc. If the login did not run or was closed, run
+`codex mcp login iamhero`. Check:
+
+```bash
+codex mcp list        # the iamhero row shows Auth: OAuth, Status: enabled
+codex exec "call the iamhero list_tasks tool with view available and show the first 3 task keys" </dev/null
+```
+
+`codex exec` needs stdin closed (`</dev/null`), otherwise it waits for input.
+The `Auth` column only says the server uses OAuth; the `list_tasks` call is the
+proof that the login worked. `config.toml` must show only `url` for iamhero,
+no `bearer_token_env_var`.
+
+**Other clients** (Cursor, Gemini CLI, ...): the endpoint is
+`https://iamhero.dev/mcp`, the auth is OAuth 2.1 with dynamic client
+registration; add it as a remote (streamable HTTP) MCP server and let the client
+run its own login. If a client cannot do OAuth, stop and ask the owner what to
+use instead; never copy `hook-token` into that client's config.
+
+Messages from the owner reach Codex sessions through the runner, not through
+the MCP: see 5b.
 
 ## 6. Check
 
