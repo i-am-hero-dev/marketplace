@@ -110,12 +110,13 @@ reached through the hub, never through the database:
 - **Send**: `send_session_message` with your own session id in
   `from_session_id`, and either `session_id` or `to {machine, query}`.
   `to` must match exactly one open session; several or none is an error
-  that lists the candidates, and nothing is sent. A result with `warning`
-  means the session has ended: nobody reads the message until it is
-  resumed. Send it to one of `open_alternatives` instead.
+  that lists the candidates, and nothing is sent. A session that has
+  ended is refused the same way: the error names the open sessions with
+  the same folder or name on that machine; send it to one of them.
 - **Check**: `get_session_message {"message_id":…}` returns the state:
   `queued` → `leased` → `delivered` → `seen` (the session's model has it),
-  or `uncertain`. It also shows how the message went (`via`: runner or
+  or `uncertain`; `expired` means nobody took it within an hour and nobody
+  will: send it to another session. It also shows how the message went (`via`: runner or
   channel), the times, and the answers that came back. Check it before you
   say the message did or did not arrive.
 - **Answers**: the other session is told who wrote. Its answer comes back
