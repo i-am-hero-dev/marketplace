@@ -190,6 +190,8 @@ read from the diff by code, never from what you report. Right after you hand a t
 over for review its tier is still being read: closing it is refused (403) until
 that read is done, so leave the closing to the owner.
 
+`get_task` returns `spend` once something ran on the task: `total_usd` at Anthropic API list prices (on a subscription the API-equivalent price, not a bill), `runs` {usd, count, unknown_steps} from the agent CLI's price per auto-run step, and `sessions` {usd, sessions, unknown, unpriced_answers, models} for the task's share of the Claude Code sessions that claimed it (the answers between claim and release, tokens priced per model). `partial: true` means some part has no price, so the total is a lower bound. Claiming the task you work on is what puts your session's cost on it.
+
 `get_task` returns `tier` for a task of a project with a confirmed repo: the
 `effective` name(s) and whose value it is (`from`: owner, actual, predicted),
 `known` (false: do not rely on it, the diff is not read yet or not readable, or
