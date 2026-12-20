@@ -95,6 +95,19 @@ Sessions page or the iamhero dispatcher), not from the person at the
 terminal. Read them and act; to answer the owner, send a message to the
 `from` address with SendMessage, or use `reply_to_owner`.
 
+**Stuck watchdog.** While you hold a task, every hook event shows the owner
+that you are alive. If none arrives for the project's limit (15 minutes by
+default) the Sessions page shows the session as "probably stuck" and the owner
+is notified once; an open question you asked with `ask_owner` (pass your own
+`session_id`, so it is tied to this session), or a permission prompt, shows as
+"waiting for you" instead. A failed `ask_owner` stores no question and does not
+count. A message that starts "Nudge from
+the owner" is that alert: answer it. Carry on if you are working, say what
+blocks you with `comment_task` or `ask_owner`, or `release_task` if you
+stopped. A long step with no tool calls looks the same as a stall, so prefer
+short steps. The owner is not alerted again for the same silence, and not at all
+once you speak, ask a question, or lose the task's claim.
+
 ## Talking to other sessions
 
 Another session (Claude Code, Codex or Pi, also on another machine) is
