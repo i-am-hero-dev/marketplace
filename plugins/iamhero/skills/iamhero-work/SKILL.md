@@ -171,6 +171,27 @@ reached through the hub, never through the database:
   refused or failed send does not use up your budget. MCP and API calls are limited per
   token (300 a minute, or 1200 on the advanced level); a 429 means wait.
 
+## Handing out tasks and reviews
+
+What is handed out lives in iamhero, not in a file of yours (guide topic
+"handoff"):
+
+- `work_in_flight {"project_key":"HERO"}`: tasks handed to a session that has
+  not claimed them, and reviews in progress. `expired` means nobody acted in time.
+- `assign_task {"task_key","session_id","from_session_id","text"}` records the
+  assignment and sends the message in one call; refused, with the holder's
+  name and nothing sent, while the task is assigned or claimed.
+- **A task handed to you**: `claim_task` ends the assignment. If you will not
+  take it, call `unassign_task` with your own session id and answer why.
+- `start_review {"task_key","sha","reviewer"}` before a reviewer starts; a
+  second one is refused with the reviewer's name. It returns a `review_id`:
+  give it to the reviewer. `end_review` with it drops the review without a verdict.
+- **You review**: pass the `review_id` you were given to `review_task`; that
+  ends the review. Never take the id from `get_task`: it may be a newer
+  review than yours. The verdict of a replaced review is saved, nothing else.
+- `get_task` and `list_tasks` show `assignment` and `review_in_progress`: do
+  not pick a task that waits for another session.
+
 ## Rooms
 
 A room is a shared log per project or task: `#HERO` or `#HERO-12`. It
