@@ -26,9 +26,15 @@ The loop, in short:
 3. **Claim** before the first edit: `claim_task`. The task moves to
    in_progress. The plugin's hook keeps the claim alive while you work.
 4. **Ask** only what the owner must decide, with `ask_owner` (one decision
-   per question, with your recommended answer). A proposal with several
-   parts is several `ask_owner` questions, one per part, each with a short
-   recommended answer; a clearly safe answer is decided, not asked.
+   per question). Before asking the owner, load `iamhero-questions`.
+   First look for the answer yourself: the code, the docs, CLAUDE.md, the
+   task and its earlier decisions. Each question needs
+   `tried` (what you checked and why it did not settle it, at most 300
+   characters), `recommended` (the answer you would pick) and `why` (what
+   depends on it); if one is missing the whole call is refused and nothing
+   is stored. A proposal with several parts is several `ask_owner`
+   questions, one per part, each with a short recommended answer; a
+   clearly safe answer is decided, not asked.
    Questions are about the task's business logic. Process and housekeeping
    (statuses, claims, hand-over) follow the rules of the repo you work in
    (its CLAUDE.md, if any) or the obvious choice, are done and reported,
@@ -43,11 +49,13 @@ The loop, in short:
    Decisions the owner already gave you in the chat (a grilling, "yes, do
    X") go on the task too: `ask_owner` with the owner's words in `answer`,
    one question each. They are stored answered, so the task keeps both the
-   question and the decision. Only what the owner said, never your guess.
+   question and the decision; `tried`, `recommended` and `why` are optional
+   then. Only what the owner said, never your guess.
    A task with an unanswered owner question cannot go to done: the move is
    refused and names the open questions, also after a reviewer's OK and when
    the last subtask of a parent finishes (the parent then stays open with a
-   comment listing them). Do not work around it; wait for the answers. The
+   comment listing them). Do not work around it: the task stays open until
+   the answers come. Your work goes on, see `iamhero-questions`. The
    system's old "Split it into subtasks?" offer is the exception: it never blocks
    and is closed by the system (a mixed task now takes the strictest tier of its
    parts and nothing is asked).
@@ -271,6 +279,13 @@ to a hub that does not support suffix uploads.
 - **A good entry** has a one-line `title` that names the task and the outcome, and a short markdown `body`: what was observed, each claim with `[source: commit, test, URL, command output]` (an unchecked one says `[unverified]`); decisions with `why:`; negative results (what did not work and why, so nobody repeats it); open items with an owner and a done-check; questions for the owner on an `owner:` line. No narration: details live in specs and task reports, link them with `task_keys` and `commits`.
 - **Never edit or delete.** A correction or a closed item is a new entry (`- closed: ... [source]`). The server sets the time; do not type one.
 - If the WAL tools are missing or iamhero is unreachable, say so and carry on; do not write the state into a file in the repo.
+
+## Vault files in a shared workspace
+
+Vaults belong to a person. You see and open only the vaults of the person your
+key belongs to. A `vault:` link another member put on the task answers "this
+file is in another member's vault": ask that person for the text, do not add
+the same link again. You may resend a task's link list that contains it.
 
 ## Pages for decisions
 
