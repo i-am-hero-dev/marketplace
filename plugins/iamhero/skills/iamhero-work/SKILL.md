@@ -149,6 +149,9 @@ reached through the hub, never through the database:
 - **Find it**: `list_sessions {"machine":"laptop","query":"setup"}`. machine
   is part of the machine name; query matches the name, folder, branch, held
   task key or id. Ended sessions are hidden unless `include_ended`.
+- **Shared workspace**: you see and message only the sessions of the person
+  your key belongs to; another member's id answers "session not found".
+  You can release only a claim of that person's agents.
 - **Pick the right one**: take the id from a fresh `list_sessions`, never
   from memory or an earlier summary. The state (`active`, `idle`,
   `paused`) does not tell whether a session still answers: a Codex session
