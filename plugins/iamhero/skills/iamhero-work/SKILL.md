@@ -59,6 +59,9 @@ The loop, in short:
    system's old "Split it into subtasks?" offer is the exception: it never blocks
    and is closed by the system (a mixed task now takes the strictest tier of its
    parts and nothing is asked).
+   A question can come back instead of reaching the owner (`get_task`:
+   `returned` with `returned_reason`, also sent to your session): do what the
+   reason says and go on with your recommendation. It is not the owner's answer.
 5. **Hand over**: `report_progress` with `state: ready_for_review` and one
    answer per acceptance scenario with real evidence (test or command
    output), then `release_task`. While you hold a task you may add a
@@ -78,6 +81,24 @@ The loop, in short:
 
 Findings for later become their own tasks (`create_task`), not lines in a
 comment.
+
+A task that can only go on after a date (a day of production logs, a reply
+expected next week) is deferred, not left open without a word:
+`update_task {"task_key":"HERO-12","defer_until":"2026-12-05","defer_reason":"needs a day of prod logs"}`.
+It leaves next actions until that date, and the owner sees it on the project
+page with the date and the reason (one line, max 200 characters; also in
+`create_task`). The reason goes away when `defer_until` is cleared.
+A defer date after the due date is refused (the same day is fine); to move both,
+send both in one call.
+
+When the work is finished and deployed and only its proof has to wait, do not
+hold the task open for it. Close it as usual and create a check task: status
+todo, `defer_until` (when the data exists), `defer_reason`, `due_at` (the last
+day to look) and a link of kind `checks` with the key of the finished task as
+its url: `"links":[{"kind":"checks","url":"HERO-12"}]`. The finished task stays
+done and shows "check due <date>"; its `get_task` lists the check in `checks`.
+The check task reads the data and gives a verdict; a fault it finds becomes a
+bug task.
 
 When the review is on and the project has a PRD, a task you create is checked
 against the PRD in the background before anyone can claim it: `claim_task`
@@ -268,7 +289,16 @@ run says "needs you: Retry"). It is for the owner's own token only; a run token
 gets 403. Call it only when the owner asks: a person decides whether the
 interrupted step may be repeated.
 
+A tier may carry `reactions`: extra reviews a change of that tier asks for, each
+with `review` (`check`, `security`, `codex`) and `holds` (`none`, `merge`,
+`close`, `both`). For now they are only stored and shown: nothing starts them
+and nothing is held for them, so do not wait for one.
+
 `get_task` returns `spend` once something ran on the task: `total_usd` at Anthropic API list prices (on a subscription the API-equivalent price, not a bill), `runs` {usd, count, unknown_steps, models, tokens_unknown} from the agent CLI's price and tokens per auto-run step (tokens_unknown: finished steps that reported no tokens), and `sessions` {usd, sessions, unknown, unpriced_answers, models} for the task's share of the Claude Code sessions that claimed it (the answers between claim and release, tokens priced per model). `partial: true` means some part has no price, so the total is a lower bound. Claiming the task you work on is what puts your session's cost on it.
+
+Codex threads the runner serves (`iamhero codex on`) count in `spend.sessions` too, with the tokens of the subagents they start: the runner reads the numbers from Codex's own files about once a minute and sends no text. Claim with `session_id: "codex-<thread id>"` (`$CODEX_THREAD_ID` in a Codex shell), or the tokens belong to no task. GPT models have no price yet, so their answers are in `unpriced_answers` and `partial` is true.
+
+Pi sessions in an allowed folder (`iamhero pi allow`) count in `spend.sessions` as well: when Pi settles, the hook reads the token counts from Pi's session file and sends numbers only. Claude models are priced, others are in `unpriced_answers`. It needs version 6 of the Pi extension: `iamhero pi install`, then `/reload` in an open Pi session.
 
 `get_task` returns `tier` for a task of a project with a confirmed repo: the
 `effective` name(s) and whose value it is (`from`: owner, actual, predicted),

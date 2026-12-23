@@ -140,3 +140,9 @@ If a stored question is returned to you with a reason instead of reaching the
 owner, do what the reason says and continue with your recommendation as the
 default; a step from "Only the owner" still waits. Do not ask the same thing
 again in other words.
+
+`get_task` shows where a question is: `in_triage` (being sorted, usually for
+less than a minute), `returned` with `returned_reason` (and `duplicate_of`,
+the task and question that asks the same: read the owner's answer there), or
+`open` (with the owner). A returned question does not hold the task back from
+done.
