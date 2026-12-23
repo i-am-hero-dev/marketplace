@@ -19,7 +19,8 @@ fi
 # the pid of the nearest ancestor process that is Claude Code: "claude",
 # or node running claude-code. The helper may run through a shell whose pid
 # changes per call, so $PPID alone is not enough. A short hash of the host
-# name keeps two machines with the same pid apart.
+# name keeps two machines with the same pid apart, and a mark of when the
+# process started keeps it apart from an earlier process with the same pid.
 # Without a Claude Code ancestor no session header is sent and claims stay
 # per key, as before this header existed.
 
@@ -44,6 +45,23 @@ proc_ppid() {
         ps -o ppid= -p "$1" 2>/dev/null | tr -d ' '
     fi
 }
+# proc_start prints a number that stays the same while the process lives and
+# differs for the next process with its pid, also after a reboot.
+proc_start() {
+    local stat at ticks
+    if [[ -r "/proc/$1/stat" ]]; then
+        stat="$(<"/proc/$1/stat")"
+        stat="${stat##*) }"
+        # Field 22, start time in clock ticks since boot: the 20th after the name.
+        ticks="$(echo "$stat" | cut -d' ' -f20)"
+        [[ "$ticks" =~ ^[0-9]+$ ]] || return 1
+        at="$ticks $(cat /proc/sys/kernel/random/boot_id 2>/dev/null)"
+    else
+        at="$(LC_ALL=C TZ=UTC ps -o lstart= -p "$1" 2>/dev/null)"
+    fi
+    [[ "$at" =~ [0-9] ]] || return 1
+    echo "$at" | cksum | cut -d' ' -f1
+}
 claude_pid() {
     # IAMHERO_SESSION_FROM_PID lets the tests start the walk elsewhere.
     local p="${IAMHERO_SESSION_FROM_PID:-$PPID}" args a0 a1 i ppid
@@ -64,8 +82,13 @@ claude_pid() {
     return 1
 }
 HOSTTAG="$(hostname 2>/dev/null | cksum | cut -c1-6)"
-SESSION="${HOSTTAG}-$(claude_pid || true)"
-if [[ ! "$SESSION" =~ ^[0-9]+-[0-9]+$ ]]; then
+CLAUDE_PID="$(claude_pid || true)"
+SESSION="${HOSTTAG}-${CLAUDE_PID}"
+# Without the mark the claim still works; iamhero then does not take the
+# session for proven.
+START="$(proc_start "${CLAUDE_PID:-0}" || true)"
+[[ -n "$START" ]] && SESSION="${SESSION}-${START}"
+if [[ ! "$SESSION" =~ ^[0-9]+-[0-9]+(-[0-9]+)?$ ]]; then
     printf '{"Authorization":"Bearer %s"}\n' "$TOKEN"
     exit 0
 fi
