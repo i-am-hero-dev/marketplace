@@ -152,6 +152,14 @@ reached through the hub, never through the database:
 - **Shared workspace**: you see and message only the sessions of the person
   your key belongs to; another member's id answers "session not found".
   You can release only a claim of that person's agents.
+- **Stay in the project**: a message about a task goes only to a session that
+  works in the task's project (its repo or folder), or that holds the task.
+  Look with `list_sessions {"project_key":"HERO"}` and pass `task_key` to
+  `send_session_message`. A session of another project is refused, nothing is
+  sent, and the error names the sessions that fit: use one of them. Do not
+  reword the message or drop `from_session_id` to get around it. If the
+  session belongs to the project, propose its folder with `add_directory`
+  (or its repo with `add_repo`); the owner confirms it.
 - **Pick the right one**: take the id from a fresh `list_sessions`, never
   from memory or an earlier summary. The state (`active`, `idle`,
   `paused`) does not tell whether a session still answers: a Codex session
