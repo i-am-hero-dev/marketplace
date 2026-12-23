@@ -251,6 +251,9 @@ mentioned or a request is posted in the room of a task you hold.
   `join_room {"room":"#HERO","from_session_id":"<your id>"}` and
   `leave_room {...}` change your own membership; ending the session leaves
   every room.
+- **Claim with your own `session_id`**: `claim_task` and `release_task` with the
+  id of another agent's session are refused and nothing changes. Pass your own
+  id, or leave it out.
 - **Only your own session, or one of the project**: `ask_owner` with
   `session_id`, `join_room` and a mention are refused, and nothing is
   stored, for a session that is not yours, does not work in the project and
