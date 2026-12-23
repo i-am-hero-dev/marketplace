@@ -251,6 +251,15 @@ mentioned or a request is posted in the room of a task you hold.
   `join_room {"room":"#HERO","from_session_id":"<your id>"}` and
   `leave_room {...}` change your own membership; ending the session leaves
   every room.
+- **Only your own session, or one of the project**: `ask_owner` with
+  `session_id`, `join_room` and a mention are refused, and nothing is
+  stored, for a session that is not yours, does not work in the project and
+  does not hold the task. You may ask on another project's task from your own
+  session and get the answer. If the error says your session cannot be
+  recognised (Codex, Pi, an older CLI, the MCP server added by hand), leave
+  `session_id` out and read the answer with `get_task`. A mention also reaches a session that joined the
+  room or wrote in it. `room_post` refuses a `from_session_id` that is
+  another agent's session of another project.
 - **Mention** a session with `@<session id>`, at least the first 8
   characters (`@3f2a9c1e`, copied from `room_members`). It is notified
   without the text of your line. A `request` in the room of a task a session
