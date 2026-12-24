@@ -69,9 +69,16 @@ The loop, in short:
    without), never change or remove one; one you add yourself is marked
    `added_during_work` and counts only after the owner accepts it.
    Do not set `done` on your own unreviewed
-   work. Once a review comes back OK with no open points, the task goes to
+   work, and do not post its ok: `review_task` refuses an ok of a session that
+   claimed the task or handed it over. What your own sub-agent reviewer found
+   goes into the report. Once a review comes back OK with no open points, the task goes to
    `done` right away (the reviewer sets it; if not, you do), so tasks do not
    pile up in review.
+   Made a git worktree for the task, or for a review? Remove it when the work
+   is handed over and pushed (`git worktree remove <path>`; it refuses when
+   something is not committed: look, do not force; it does not check that you
+   pushed, and it deletes ignored files such as `.env` without a word). Never
+   remove one that another session made.
    `run_prod_checks` queues the task’s machine checks and returns `run_id`.
    After the worker finishes, `get_task` shows each scenario’s
    `machine_check` with the matching `run_id`.
@@ -223,6 +230,8 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
   review than yours. The verdict of a replaced review is saved, nothing else.
 - `get_task` and `list_tasks` show `assignment` and `review_in_progress`: do
   not pick a task that waits for another session.
+- `review_waits` on a task in review ("ok, waits for HERO-12", "… for you",
+  "… for a production check"): it is reviewed; do not review it again.
 
 ## Rooms
 
@@ -253,7 +262,11 @@ mentioned or a request is posted in the room of a task you hold.
   every room.
 - **Claim with your own `session_id`**: `claim_task` and `release_task` with the
   id of another agent's session are refused and nothing changes. Pass your own
-  id, or leave it out.
+  id, or leave it out. In Codex and Pi always pass it, the same one to renew
+  (`codex-` and `$CODEX_THREAD_ID`; `pi-` and the session id): the client does
+  not name its session itself, and without the id all sessions on one key count
+  as one holder. A `session_note` in the result means iamhero does not know the
+  id, so it told nobody apart.
 - **Only your own session, or one of the project**: `ask_owner` with
   `session_id`, `join_room` and a mention are refused, and nothing is
   stored, for a session that is not yours, does not work in the project and
@@ -308,6 +321,9 @@ and say so in `report_progress` when you must touch them. The actual tier is
 read from the diff by code, never from what you report. Right after you hand a task
 over for review its tier is still being read: closing it is refused (403) until
 that read is done, so leave the closing to the owner.
+The same refusal comes for a few seconds after any push to the default branch,
+while its tier file is read (`tier.push_not_read` of `get_task`): try again in a
+minute. An auto-merge that waits for it goes on by itself.
 
 `retry_session {"task_key"}` continues a hosted session that lost its agent (the
 run says "needs you: Retry"). It is for the owner's own token only; a run token
