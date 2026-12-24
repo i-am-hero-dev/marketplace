@@ -293,7 +293,9 @@ You never write the PRD yourself.
 `person_check`), where the set comes from (`source`: `user`, `project`, or
 `repo` = `.iamhero/tier.yaml` on the default branch of the default repo) and its
 `version`. `source: unavailable` means that file exists but was never valid or
-readable: no set is in force, and you must not assume one. `stale: true` means
+readable, or was not read yet: no set is in force, and you must not assume one.
+When it was not read yet, `problem` says so and `tier.reading` of `get_task` is
+true; it is read in the background, so ask again in a minute. `stale: true` means
 the repo file cannot be read now and the last valid read is shown. You cannot
 change tiers; the owner does. With the project's `gates` switch off they are
 information only. With it on: auto-merge holds an agent PR unless the tier in
