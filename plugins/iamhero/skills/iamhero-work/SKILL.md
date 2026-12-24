@@ -228,6 +228,9 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
 - **You review**: pass the `review_id` you were given to `review_task`; that
   ends the review. Never take the id from `get_task`: it may be a newer
   review than yours. The verdict of a replaced review is saved, nothing else.
+  Codex and Pi also pass their own `session_id` (Codex: `codex-` and
+  `$CODEX_THREAD_ID`; Pi: `pi-` and the session id): without it the ok does not
+  count for a release. Read the `note` of the answer: it says when it does not.
 - `get_task` and `list_tasks` show `assignment` and `review_in_progress`: do
   not pick a task that waits for another session.
 - `review_waits` on a task in review ("ok, waits for HERO-12", "… for you",
@@ -332,8 +335,21 @@ interrupted step may be repeated.
 
 A tier may carry `reactions`: extra reviews a change of that tier asks for, each
 with `review` (`check`, `security`, `codex`) and `holds` (`none`, `merge`,
-`close`, `both`). For now they are only stored and shown: nothing starts them
-and nothing is held for them, so do not wait for one.
+`close`, `both`). `codex` is only stored and shown for now: do not wait for it.
+
+**Automatic reviews.** A hand-over (`report_progress` with `ready_for_review`)
+starts the `check` and `security` reviews of the task's tier, and a `check` of
+every hand-over when the owner switched that on for the project. Another model
+reads the commit on the owner's machine, so give the full commit hash in the
+report, and push first. `get_task` lists them as `reactions` (`review`, `sha`,
+`state`, `holds`, `model`, `reason`, `stale`): `requested` is running or about
+to, `ok` and `back` are verdicts (the text is in `reviews`), `failed` and
+`expired` mean that nobody gave one, and `reason` says why. While a review that
+holds `close` is not `ok`, moving the task to done is refused (403) for an
+agent: do not retry, it closes after the ok or by a person. `back` on a holding
+review moves the task to in_progress: fix it, push, and hand over the new
+commit, which gets a review of its own. Never start or answer such a review
+yourself.
 
 `get_task` returns `spend` once something ran on the task: `total_usd` at Anthropic API list prices (on a subscription the API-equivalent price, not a bill), `runs` {usd, count, unknown_steps, models, tokens_unknown} from the agent CLI's price and tokens per auto-run step (tokens_unknown: finished steps that reported no tokens), and `sessions` {usd, sessions, unknown, unpriced_answers, models} for the task's share of the Claude Code sessions that claimed it (the answers between claim and release, tokens priced per model). `partial: true` means some part has no price, so the total is a lower bound. Claiming the task you work on is what puts your session's cost on it.
 
