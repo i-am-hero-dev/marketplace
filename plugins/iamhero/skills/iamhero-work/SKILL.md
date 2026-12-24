@@ -233,6 +233,17 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
   count for a release. Read the `note` of the answer: it says when it does not.
 - `get_task` and `list_tasks` show `assignment` and `review_in_progress`: do
   not pick a task that waits for another session.
+- `list_verdicts {"project_key","since"}`: the review verdicts of a project
+  since a time, newest first; while there is `next_before`,
+  pass it as `before` to read the rest; keep `next_since` for your next look.
+  `review_history {"task_key"}`: verdicts and reports of one task, in short.
+- `list_tasks {"project_key","task_keys":[…],"with_dependencies":true}`: the
+  status and `depends_on` of several tasks, and of everything they depend on,
+  in one call; leave `project_key` out to follow them into other projects
+  (`not_followed` names those it stopped at). `created_by`, `created_after`, `created_before` find who created
+  what; in Codex and Pi pass your own `session_id` to `create_task`.
+- `get_project` → `settings`: whether every hand-over is reviewed, auto-merge,
+  required checks, default repo.
 - `review_waits` on a task in review ("ok, waits for HERO-12", "… for you",
   "… for a production check"): it is reviewed; do not review it again.
 
@@ -335,7 +346,7 @@ interrupted step may be repeated.
 
 A tier may carry `reactions`: extra reviews a change of that tier asks for, each
 with `review` (`check`, `security`, `codex`) and `holds` (`none`, `merge`,
-`close`, `both`). `codex` is only stored and shown for now: do not wait for it.
+`close`, `both`).
 
 **Automatic reviews.** A hand-over (`report_progress` with `ready_for_review`)
 starts the `check` and `security` reviews of the task's tier, and a `check` of
@@ -349,7 +360,15 @@ holds `close` is not `ok`, moving the task to done is refused (403) for an
 agent: do not retry, it closes after the ok or by a person. `back` on a holding
 review moves the task to in_progress: fix it, push, and hand over the new
 commit, which gets a review of its own. Never start or answer such a review
-yourself.
+yourself, except a codex one your session was asked for:
+
+**A codex review asked of you.** A tier's `codex` reaction asks one open Codex
+session of the owner that did not work on the task. The message from iamhero
+names the task, the commit and a `review_id`. Read them, do not claim the task or
+change its files, and post `review_task` with that `review_id` and your own
+`session_id` (`codex-` and `$CODEX_THREAD_ID`). Only the asked session may answer. An
+advisory `back` leaves the task in review. Without a verdict in 24 hours the
+review expires and the owner is notified once.
 
 `get_task` returns `spend` once something ran on the task: `total_usd` at Anthropic API list prices (on a subscription the API-equivalent price, not a bill), `runs` {usd, count, unknown_steps, models, tokens_unknown} from the agent CLI's price and tokens per auto-run step (tokens_unknown: finished steps that reported no tokens), and `sessions` {usd, sessions, unknown, unpriced_answers, models} for the task's share of the Claude Code sessions that claimed it (the answers between claim and release, tokens priced per model). `partial: true` means some part has no price, so the total is a lower bound. Claiming the task you work on is what puts your session's cost on it.
 
@@ -372,6 +391,12 @@ if they change in the first 3 minutes (create the task, then add scenarios);
 fewer than 5 words of description, or an owner's tier, means no guess. A task
 that mixes tiers takes the strictest tier of its parts and nobody is asked. So
 write a real description when you create a task.
+
+A task with no tier from anyone says why in `tier.no_prediction` of `get_task`:
+the project has several repos and no default one, the description is too short,
+the model could not be used. The server tries again by itself, up to 5 times,
+and later only when the task's text or the tiers change, so there is nothing for
+you to retry; tell the owner only about a missing default repo.
 
 ## The project WAL (state log)
 
