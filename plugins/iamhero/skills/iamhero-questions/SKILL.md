@@ -146,3 +146,6 @@ less than a minute), `returned` with `returned_reason` (and `duplicate_of`,
 the task and question that asks the same: read the owner's answer there), or
 `open` (with the owner). A returned question does not hold the task back from
 done.
+The owner sees the returned questions too and may take one back. It is `open`
+again then and holds the task back from done; nobody tells you at that moment,
+so read `get_task` before you say "done".

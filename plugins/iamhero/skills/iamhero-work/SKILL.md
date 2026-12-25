@@ -347,6 +347,12 @@ interrupted step may be repeated.
 A tier may carry `reactions`: extra reviews a change of that tier asks for, each
 with `review` (`check`, `security`, `codex`) and `holds` (`none`, `merge`,
 `close`, `both`).
+A `check` looks for bugs and whether the task is done, `security` only for what
+an attacker could use, both by another model; `codex` is a Codex session the
+owner has open. `holds` is what waits for the ok: `none` nothing (the review is
+advice), `merge` the auto-merge, `close` an agent closing the task. A tier holds
+only with the project's `gates` on. Agents cannot use the tier editor; do not
+change `reactions` in the repo's tier file unless the owner asks.
 
 **Automatic reviews.** A hand-over (`report_progress` with `ready_for_review`)
 starts the `check` and `security` reviews of the task's tier, and a `check` of
@@ -407,11 +413,12 @@ The Stop hook uploads only new transcript turns when the stored prefix still
 matches. It sends a full transcript after a prefix change or when connected
 to a hub that does not support suffix uploads.
 
-- **Append one entry** after every finished lane, push, deploy, decision or abandoned path: `wal_append {"project_key":"HERO","title":"HERO-12 import fixed","kind":"RESULT","body":"...","task_keys":["HERO-12"],"commits":["4980ae5a"],"session_id":"<your session id>"}`. When a lead runs lanes or sub-agents, the lead writes the entry; lanes report to the lead. Pass your own `session_id`: the Stop hook looks for an entry of your session after a push or deploy and blocks the stop until there is one.
+- **Append one entry** after every finished lane, push, deploy, decision or abandoned path: `wal_append {"project_key":"HERO","title":"HERO-12 import fixed","kind":"RESULT","body":"...","task_keys":["HERO-12"],"commits":["4980ae5a"],"session_id":"<your session id>"}`. When a lead runs lanes or sub-agents, the lead writes the entry; lanes report to the lead. Pass your own `session_id`: the Stop hook looks for an entry of your session after a push, a deploy or a teammate's finished-work report and blocks the stop once when there is none.
 - **Kind:** `RESULT` something finished and checked, `DECISION` a choice with its reason, `LIVE` something now running on production, `NOTE` anything else (default).
 - **A good entry** has a one-line `title` that names the task and the outcome, and a short markdown `body`: what was observed, each claim with `[source: commit, test, URL, command output]` (an unchecked one says `[unverified]`); decisions with `why:`; negative results (what did not work and why, so nobody repeats it); open items with an owner and a done-check; questions for the owner on an `owner:` line. No narration: details live in specs and task reports, link them with `task_keys` and `commits`.
 - **Never edit or delete.** A correction or a closed item is a new entry (`- closed: ... [source]`). The server sets the time; do not type one.
 - If the WAL tools are missing or iamhero is unreachable, say so and carry on; do not write the state into a file in the repo.
+- **The Stop check is per repo.** It runs only in Claude Code sessions, where the repo has a file `.iamhero/wal` with the project key in it (one line, e.g. `DEMO`); without the file nothing is checked. It reminds once per stop, and passes with a warning when iamhero cannot be asked.
 
 ## Vault files in a shared workspace
 
