@@ -111,6 +111,9 @@ know it, never invent one):
   characters. "I looked at the code" says nothing.
 - `recommended`: the option you would pick, worded so that accepting it is
   the complete answer. Never "it depends", never a list.
+- The fields are markdown: lists, code, `[links](https://example.com)`, bare
+  addresses and task keys work, also for pages of iamhero. When the owner has
+  to open a page, link it: they may read the question on a phone.
 - To show variants (pictures, layouts, texts), publish one page on the task
   (`page_upload_url`) and name it in the question. Anyone with its address can
   read it: no secrets, no real customer data.

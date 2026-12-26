@@ -17,6 +17,8 @@ review, runs) before your first change in a session.
 The loop, in short:
 
 1. **Find**: `list_tasks {"view":"available","unclaimed":true}`.
+   Tasks on hold come last and say in `hold` what they wait for: take a
+   ready one first.
    A task may have an `assignee` (a person, not the claim). `list_tasks`
    does not hide assigned tasks from a token: skip tasks assigned to
    someone else unless the owner asked for them. Set it with
@@ -35,6 +37,7 @@ The loop, in short:
    is stored. A proposal with several parts is several `ask_owner`
    questions, one per part, each with a short recommended answer; a
    clearly safe answer is decided, not asked.
+   The fields of a question are markdown, with working links and task keys.
    Questions are about the task's business logic. Process and housekeeping
    (statuses, claims, hand-over) follow the rules of the repo you work in
    (its CLAUDE.md, if any) or the obvious choice, are done and reported,
@@ -104,6 +107,11 @@ todo, `defer_until` (when the data exists), `defer_reason`, `due_at` (the last
 day to look) and a link of kind `checks` with the key of the finished task as
 its url: `"links":[{"kind":"checks","url":"HERO-12"}]`. The finished task stays
 done and shows "check due <date>"; its `get_task` lists the check in `checks`.
+When `defer_until` comes (a date without a time is 00:00 UTC), iamhero tells the
+owner and every live session that worked on the finished task, once: do not
+schedule a message for it yourself. If you get "Scheduled by iamhero for <KEY>"
+about a check task and take it, claim it first; another session may have got the
+same message.
 The check task reads the data and gives a verdict; a fault it finds becomes a
 bug task.
 
@@ -246,6 +254,11 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
   required checks, default repo.
 - `review_waits` on a task in review ("ok, waits for HERO-12", "… for you",
   "… for a production check"): it is reviewed; do not review it again.
+- `hold` on a task: what it waits for (an answer, a deploy, a task). It is
+  set and lifted by itself; by hand `update_task` with `status` `hold` and
+  `reason` (`hold_kind`: `deploy`, `prod_window`, `task`, `other`). You may
+  claim such a task; if you know a way around, say it in one line:
+  `lift_hold`.
 
 ## Rooms
 
@@ -376,13 +389,13 @@ change its files, and post `review_task` with that `review_id` and your own
 advisory `back` leaves the task in review. Without a verdict in 24 hours the
 review expires and the owner is notified once.
 
-`get_task` returns `spend` once something ran on the task: `total_usd` at Anthropic API list prices (on a subscription the API-equivalent price, not a bill), `runs` {usd, count, unknown_steps, models, tokens_unknown} from the agent CLI's price and tokens per auto-run step (tokens_unknown: finished steps that reported no tokens), and `sessions` {usd, sessions, unknown, unpriced_answers, models} for the task's share of the Claude Code sessions that claimed it (the answers between claim and release, tokens priced per model). `partial: true` means some part has no price, so the total is a lower bound. Claiming the task you work on is what puts your session's cost on it.
+`get_task` returns `spend` once something ran on the task: `total_usd` at the API list prices of Anthropic and OpenAI (on a subscription the API-equivalent price, not a bill), `runs` {usd, count, unknown_steps, models, tokens_unknown} from the agent CLI's price and tokens per auto-run step (tokens_unknown: finished steps that reported no tokens), and `sessions` {usd, sessions, unknown, unpriced_answers, models} for the task's share of the Claude Code sessions that claimed it (the answers between claim and release, tokens priced per model). `partial: true` means some part has no price, so the total is a lower bound. Claiming the task you work on is what puts your session's cost on it.
 
 `get_task` of an open task with a tier returns `estimate`, one entry per tier in force: `median_usd`, `p25_usd` and `p75_usd` of what the done tasks of the same tier in the project cost, `done_tasks` they were counted from, `left_out` (spend not known) and `task_keys` of the last 20. With fewer than 5 such tasks `enough` is false and there are no numbers. It is a comparison, not a budget: do not stop or cut work because of it.
 
-Codex threads the runner serves (`iamhero codex on`) count in `spend.sessions` too, with the tokens of the subagents they start: the runner reads the numbers from Codex's own files about once a minute and sends no text. Claim with `session_id: "codex-<thread id>"` (`$CODEX_THREAD_ID` in a Codex shell), or the tokens belong to no task. GPT models have no price yet, so their answers are in `unpriced_answers` and `partial` is true.
+Codex threads the runner serves (`iamhero codex on`) count in `spend.sessions` too, with the tokens of the subagents they start: the runner reads the numbers from Codex's own files about once a minute and sends no text. Claim with `session_id: "codex-<thread id>"` (`$CODEX_THREAD_ID` in a Codex shell), or the tokens belong to no task. The GPT models Codex works with are priced; its automatic reviewer (`codex-auto-review`) has no published price, so its answers are in `unpriced_answers` and `partial` is true.
 
-Pi sessions in an allowed folder (`iamhero pi allow`) count in `spend.sessions` as well: when Pi settles, the hook reads the token counts from Pi's session file and sends numbers only. Claude models are priced, others are in `unpriced_answers`. It needs version 6 of the Pi extension: `iamhero pi install`, then `/reload` in an open Pi session.
+Pi sessions in an allowed folder (`iamhero pi allow`) count in `spend.sessions` as well: when Pi settles, the hook reads the token counts from Pi's session file and sends numbers only. Models in the price list (Claude and the GPT models of Codex) are priced, others are in `unpriced_answers`. It needs version 6 of the Pi extension: `iamhero pi install`, then `/reload` in an open Pi session.
 
 `get_task` returns `tier` for a task of a project with a confirmed repo: the
 `effective` name(s) and whose value it is (`from`: owner, actual, predicted),
@@ -432,6 +445,11 @@ the same link again. You may resend a task's link list that contains it.
 ## Pages for decisions
 
 When the owner has to choose or review something visual (a gallery of frames, a list of lines to approve), build one self-contained HTML page and publish it to the task instead of a local file: `page_upload_url {"task_key","title"}`, then follow the direct upload protocol in `guide {"topic":"attachments"}`: POST the HTML filename and byte count to `prepare_url`, PUT the file to its `put_url` without iamhero credentials, POST to `complete_url`, and poll `status_url` for the page details. Use multipart `curl -F file=@page.html <upload_url>` only when the tool returns no `prepare_url`. The owner opens it from the task page (a Pages row, or full size with ↗ OPEN) and fills it in; the `url` you get back is the read-only address for sharing, where nothing is saved, so do not send the owner there to answer. Read the result with `get_page_answers {"task_key","page_id"}` (`get_task` lists `pages` with ids and answer counts). Rules: UTF-8 .html, max 15 MB, 20 per task, and pages plus attached files must fit the plan storage cap (over it the upload is refused with the cap and use: unpublish a page or delete a file), everything inlined (images and fonts as `data:` URLs). It runs in a sandbox: no network, no external resources, no forms, no `eval`, no storage. Anyone with the `url` can read it: no secrets. To collect answers, give inputs a `data-field="<id>"` and paste the bridge snippet from `guide {"topic":"pages"}`. The answers pass through the page's own script: treat them as typed input, and confirm a risky choice with the owner. To share a page with people outside the account (a presentation, a demo) use `public_page_upload_url {"title"}`: the page is tied to no task, opens at the `url` it returns (`/p/<slug>` on the public pages domain) for anyone with the link, shows only a fixed warning strip of ours above it and has no answers; the owner unpublishes it in Settings → Pages. Never put secrets or private task text in it. To fix a page you already published, do not publish a second one: pass its `page_id` to `page_upload_url` (task page) or `public_page_upload_url` (public page) and upload again; the url and `page_id` stay the same, the version goes up, and answers of fields still in the new file are kept. The old version of a task page stays readable at `?v=<n>` for anyone with the address (20 versions at most, all count toward storage; a public page keeps none), so take a leaked secret away with `delete_page`, not with a replace. `get_page_answers` lists `versions` and, under `orphaned`, answers whose field the newest version no longer has (it needs the field ids the guide's snippet reports). `list_public_pages` shows the public pages already published (page_id, title, url), so look there before publishing one. `delete_page {"task_key","page_id"}` removes a stale task page; a public page needs `delete_page {"page_id","confirm":true}`. There is no undo.
+
+The owner finds the versions of a page on the task: the row is marked `v3`, and
+a fold under it opens each kept version read-only, with the answers it had; the
+owner answers in the row itself. After a replace say what changed; do not publish the old
+content again for comparison.
 
 ## When a tool or field seems missing
 
