@@ -34,7 +34,10 @@ The loop, in short:
    `tried` (what you checked and why it did not settle it, at most 300
    characters), `recommended` (the answer you would pick) and `why` (what
    depends on it); if one is missing the whole call is refused and nothing
-   is stored. A proposal with several parts is several `ask_owner`
+   is stored. It is refused too without `positions` (the comments of two
+   models that disagree) or `owner_hands` (what only the owner can give): a
+   decision on which another model agrees with you is recorded, not asked.
+   A proposal with several parts is several `ask_owner`
    questions, one per part, each with a short recommended answer; a
    clearly safe answer is decided, not asked.
    The fields of a question are markdown, with working links and task keys.
@@ -254,11 +257,11 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
   required checks, default repo.
 - `review_waits` on a task in review ("ok, waits for HERO-12", "… for you",
   "… for a production check"): it is reviewed; do not review it again.
-- `hold` on a task: what it waits for (an answer, a deploy, a task). It is
-  set and lifted by itself; by hand `update_task` with `status` `hold` and
-  `reason` (`hold_kind`: `deploy`, `prod_window`, `task`, `other`). You may
-  claim such a task; if you know a way around, say it in one line:
-  `lift_hold`.
+- Status `hold`: the task waits for what `hold` says (an answer, a deploy, a
+  task), and goes back to `hold.back_to` by itself. By hand: `update_task` with
+  `status` `hold` and `reason` (`hold_kind`: `deploy`, `prod_window`, `task`,
+  `other`). You may claim such a task; if you know a way around, say it in one
+  line: `lift_hold`.
 
 ## Rooms
 
@@ -428,7 +431,7 @@ The Stop hook uploads only new transcript turns when the stored prefix still
 matches. It sends a full transcript after a prefix change or when connected
 to a hub that does not support suffix uploads.
 
-- **Append one entry** after every finished lane, push, deploy, decision or abandoned path: `wal_append {"project_key":"HERO","title":"HERO-12 import fixed","kind":"RESULT","body":"...","task_keys":["HERO-12"],"commits":["4980ae5a"],"session_id":"<your session id>"}`. When a lead runs lanes or sub-agents, the lead writes the entry; lanes report to the lead. Pass your own `session_id`: the Stop hook looks for an entry of your session after a push, a deploy or a teammate's finished-work report and blocks the stop once when there is none.
+- **Append one entry** after every finished lane, push, deploy, decision or abandoned path: `wal_append {"project_key":"HERO","title":"HERO-12 import fixed","kind":"RESULT","body":"...","task_keys":["HERO-12"],"commits":["a1b2c3d4"],"session_id":"<your session id>"}`. When a lead runs lanes or sub-agents, the lead writes the entry; lanes report to the lead. Pass your own `session_id`: the Stop hook looks for an entry of your session after a push, a deploy or a teammate's finished-work report and blocks the stop once when there is none.
 - **Kind:** `RESULT` something finished and checked, `DECISION` a choice with its reason, `LIVE` something now running on production, `NOTE` anything else (default).
 - **A good entry** has a one-line `title` that names the task and the outcome, and a short markdown `body`: what was observed, each claim with `[source: commit, test, URL, command output]` (an unchecked one says `[unverified]`); decisions with `why:`; negative results (what did not work and why, so nobody repeats it); open items with an owner and a done-check; questions for the owner on an `owner:` line. No narration: details live in specs and task reports, link them with `task_keys` and `commits`.
 - **Never edit or delete.** A correction or a closed item is a new entry (`- closed: ... [source]`). The server sets the time; do not type one.

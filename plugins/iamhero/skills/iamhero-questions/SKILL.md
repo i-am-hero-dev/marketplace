@@ -1,6 +1,6 @@
 ---
 name: iamhero-questions
-description: Decide whether a question really needs the owner, and ask it well. Load it before an ask_owner call in iamhero that asks something new (recording a decision the owner already gave, with `answer`, does not need it), and whenever you are about to write "should I…?", "which option do you prefer?" or "waiting for the owner" while working on an iamhero task. It gives the steps (investigate, test the options, pick the best, ask only a real decision), the project's own rules file .iamhero/questions.md, and what to do while the answer is open.
+description: Decide whether a question really needs the owner, and ask it well. Load it before an ask_owner call in iamhero that asks something new (recording a decision the owner already gave, with `answer`, does not need it), and whenever you are about to write "should I…?", "which option do you prefer?" or "waiting for the owner" while working on an iamhero task. It gives the steps (investigate, test the options, pick the best, settle a real decision with another model, ask the owner only when the two models disagree), the project's own rules file .iamhero/questions.md, and what to do while the answer is open.
 ---
 
 # Before you ask the owner
@@ -60,7 +60,7 @@ Look where the answer may already be:
   The search does not look inside questions: open the related tasks with
   `get_task` and read their `questions`. If the same question is open there,
   do not ask it again: name that task and question in a comment on yours, and
-  treat it as your own open question (step 6);
+  treat it as your own open question (step 7);
 - the code, the tests, the docs, CLAUDE.md, and the project's PRD
   (`get_project {"project_key":"DEMO"}`).
 
@@ -80,7 +80,7 @@ one that is easier to undo.
 
 ## 4. Is it a real decision?
 
-Ask when the answer decides a step from "Only the owner", or when it is about:
+It is one when the answer decides a step from "Only the owner", or when it is about:
 
 - **direction**: what the product does, for whom, what is left out, when the
   task, the PRD and earlier decisions do not say and changing it later would
@@ -91,7 +91,41 @@ Everything else you decide yourself: take the best option, do it, and write
 in your report what you chose and why. Statuses, claims, commits and
 hand-over are never questions: follow the repository's rules.
 
-## 5. Ask it well
+## 5. Settle it with another model
+
+The owner is asked only when two models cannot agree.
+
+1. Write the options, your recommendation and the reasons as a short comment on
+   the task (`comment_task`, type `decision`; no other type but a review counts).
+2. A session of another model (Codex for the work of Claude, Claude for the
+   work of Codex) answers with its own comment of that type: it starts with
+   "Agree", or names a better option and why. If you take that option, say so in
+   a new comment that starts with "Agree". Ask one that you may write to, or the session that
+   leads the project. A run that cannot reach one leaves its comment, says so
+   in the report and ends.
+3. **They agree:** that is the decision. Record it, with both comments, and go
+   on. Nobody is asked. It is refused when the later comment does not start with
+   "Agree"; an ok on the code is not an answer to the decision:
+
+```json
+{"task_key":"DEMO-1","questions":[{
+  "text":"Keep prices that vanished from the supplier's list?",
+  "answer":"Keep them and mark them as old.",
+  "positions":[{"comment_id":"<yours>","model":"Claude Opus"},
+               {"comment_id":"<the other one's>","model":"GPT Codex"}]}]}
+```
+
+4. **They disagree after one round each:** ask the owner, with both comments in
+   `positions` (step 6).
+
+A step from "Only the owner" needs their permission also when the models agree.
+Ask for it with `owner_hands`, which says what only the owner can give: a
+secret, an account, a sign-in, a permission. Such a question needs no
+positions. Do not use it for a decision that two models can take.
+
+`ask_owner` refuses a question that has neither.
+
+## 6. Ask it well
 
 One question is one decision with a short answer. Call `ask_owner` on the task
 the decision is about, with your own `session_id` (leave it out if you do not
@@ -102,7 +136,9 @@ know it, never invent one):
   "text":"Keep prices that vanished from the supplier's list?",
   "why":"The shop shows them until they are deleted, and deleted ones cannot be restored.",
   "tried":"Import docs and DEMO-1 describe only new and changed prices. In 3 old lists, 2% vanished and half came back within a month.",
-  "recommended":"Keep them and mark them as old. Delete nothing."}]}
+  "recommended":"Keep them and mark them as old. Delete nothing.",
+  "positions":[{"comment_id":"<yours>","model":"Claude Opus"},
+               {"comment_id":"<the other one's>","model":"GPT Codex"}]}]}
 ```
 
 - `text`: understandable without the code. No file names, no internal terms.
@@ -111,6 +147,8 @@ know it, never invent one):
   characters. "I looked at the code" says nothing.
 - `recommended`: the option you would pick, worded so that accepting it is
   the complete answer. Never "it depends", never a list.
+- `positions`: the two comments. The owner reads both in the question, so keep
+  each short (the first 700 characters are shown).
 - The fields are markdown: lists, code, `[links](https://example.com)`, bare
   addresses and task keys work, also for pages of iamhero. When the owner has
   to open a page, link it: they may read the question on a phone.
@@ -122,7 +160,7 @@ A question is recorded only when `ask_owner` succeeds. A refused call stored
 nothing: fix what the error names and call again. A question in the chat, a
 comment or a report may never be seen.
 
-## 6. While it is open
+## 7. While it is open
 
 A step from "Only the owner" waits for the answer. Do every other part of the
 task meanwhile.
