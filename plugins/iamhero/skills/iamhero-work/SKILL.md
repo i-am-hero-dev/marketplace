@@ -23,8 +23,12 @@ The loop, in short:
    does not hide assigned tasks from a token: skip tasks assigned to
    someone else unless the owner asked for them. Set it with
    `create_task` / `update_task` `assignee` (member name or user id).
-2. **Read**: `get_task {"task_key":"HERO-12","comments":true}`. Reviews and
-   decisions are often in comments.
+2. **Read**: `get_task {"task_key":"HERO-12","view":"brief"}`: the task, the
+   points of its newest review, the newest decisions and the spec review.
+   `left_out` says what else there is: `"comments":true` without `view` gives it.
+   After a `back` those points are the scope; anything new is a follow-up task.
+   Other open tasks of its epic own their work: do not change it, open one only
+   if you touch its area, and name those in your first progress comment.
 3. **Claim** before the first edit: `claim_task`. The task moves to
    in_progress. The plugin's hook keeps the claim alive while you work.
 4. **Ask** only what the owner must decide, with `ask_owner` (one decision
@@ -37,6 +41,14 @@ The loop, in short:
    is stored. It is refused too without `positions` (the comments of two
    models that disagree) or `owner_hands` (what only the owner can give): a
    decision on which another model agrees with you is recorded, not asked.
+   A step only the owner can do (a command in their terminal, a permission
+   that a check refused you, a secret) is such a question too, asked in the
+   same turn, before you report or release: `owner_hands` holds the exact
+   command and the folder to run it in, `tried` what stopped you. A command in
+   their terminal is the last resort: first look for a way that needs only
+   their yes (a workflow, a tool of iamhero), and say in `tried` why there is
+   none. A version of a library goes out with `publish {repo, version, sha}` on
+   the question: the owner accepts, iamhero checks and tags the reviewed commit. Do not get around the check, and do not hand the step to another session.
    A proposal with several parts is several `ask_owner`
    questions, one per part, each with a short recommended answer; a
    clearly safe answer is decided, not asked.
@@ -74,6 +86,16 @@ The loop, in short:
    scenario (send the existing ones unchanged with their ids, the new one
    without), never change or remove one; one you add yourself is marked
    `added_during_work` and counts only after the owner accepts it.
+   That holds for the whole work cycle, also after you released the task,
+   until a person moves it to todo again. It goes by session: another session
+   may change and remove scenarios, also one on the same key, and so may the
+   one that created the task, as long as it held no claim in the cycle.
+   A client that names no session counts as every session of its key.
+   A diagram or document that is committed to the project's repo is not
+   uploaded again: push the commit, then `add_link` with kind `file` and
+   the GitHub address of the file at that commit SHA (never at a branch).
+   The picture or markdown then shows on the task page; `get_task` says
+   `ready` or `failed` with the reason.
    Do not set `done` on your own unreviewed
    work, and do not post its ok: `review_task` refuses an ok of a session that
    claimed the task or handed it over. What your own sub-agent reviewer found
@@ -231,16 +253,41 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
 - `assign_task {"task_key","session_id","from_session_id","text"}` records the
   assignment and sends the message in one call; refused, with the holder's
   name and nothing sent, while the task is assigned or claimed.
+  iamhero adds to its end what to read first, so `text` has at most 3190
+  characters and does not repeat it.
 - **A task handed to you**: `claim_task` ends the assignment. If you will not
   take it, call `unassign_task` with your own session id and answer why.
 - `start_review {"task_key","sha","reviewer"}` before a reviewer starts; a
   second one is refused with the reviewer's name. It returns a `review_id`:
   give it to the reviewer. `end_review` with it drops the review without a verdict.
   With the reviewer `Codex` and no `session_id` iamhero starts a Codex session on
-  the owner's runner that reviews the commit: send no message.
+  the owner's runner that reviews the commit: send no message. An optional `brief`
+  says what to look at beside the usual, such as a measurement on production.
+  With `"kind":"decision","comment_id":"<id>"` in place of `sha` it answers that
+  decision comment, when Claude wrote it.
+- After a back a hosted reviewer reads only what the commits of the task changed
+  since: name the task key in every commit message or the commit in your hand-over.
+- After four backs of a task on one day `start_review` is refused and names a
+  `decision` comment that iamhero wrote: another model answers it (`kind` `decision`),
+  then one more review can start.
+- `start_review` refuses a commit that has its verdict. `"again": true` with a
+  `reason` and a `brief` starts it once more, only for a measurement on
+  production. An open session (`session_id`) gets the brief from iamhero.
+- Give `start_review` the full commit id (`git rev-parse HEAD`): a short one is
+  taken only when it is pushed and no other commit begins the same.
 - **You review**: pass the `review_id` you were given to `review_task`; that
   ends the review. Never take the id from `get_task`: it may be a newer
   review than yours. The verdict of a replaced review is saved, nothing else.
+  A point that an earlier `back` named and that is still open gets
+  `"unfixed": true`. Name everything you find in the first round. In a review
+  after a back, a new `should` or `nit` outside the last fix goes into
+  `follow_ups` (same shape as `points`), not into a back: iamhero collects
+  them in one low task and returns its key as `follow_up_task`. A blocker, a
+  point still open and a fault of the fix stay points.
+  Read the comments of type `decision` first: a finding that two models agreed
+  to move elsewhere (the later comment starts with "Agree") goes into
+  `follow_ups` in any review, and `checked` names the decision. Lost data, a
+  security hole and a broken main stay points.
   Codex and Pi also pass their own `session_id` (Codex: `codex-` and
   `$CODEX_THREAD_ID`; Pi: `pi-` and the session id): without it the ok does not
   count for a release. Read the `note` of the answer: it says when it does not.
@@ -257,6 +304,9 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
   what; in Codex and Pi pass your own `session_id` to `create_task`.
 - `get_project` → `settings`: whether every hand-over is reviewed, auto-merge,
   required checks, default repo.
+- Auto-merge needs green checks and an `ok` on exactly the head of the pull
+  request, from another session and another model than the author's. A push after
+  the `ok` needs a new review; a later `back` stops the merge.
 - `review_waits` on a task in review ("ok, waits for HERO-12", "… for you",
   "… for a production check"): it is reviewed; do not review it again.
 - Status `hold`: the task waits for what `hold` says (an answer, a deploy, a
@@ -264,6 +314,40 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
   `status` `hold` and `reason` (`hold_kind`: `deploy`, `prod_window`, `task`,
   `other`). You may claim such a task; if you know a way around, say it in one
   line: `lift_hold`.
+- **What is stuck:** `list_tasks {"project_key":"HERO","status":"review"}`, then
+  `"status":"hold"`, gives each task `standing`: the last `verdict` (ok, back,
+  none) with `verdict_at` and its `sha`, `unreviewed` (handed over again since),
+  `deployed` (left out when not known), `open_questions` to the owner,
+  `unanswered_scenarios` (@manual and @prod) and `hours_since_change`. Facts
+  only, all in one answer; needs `tasks:read`.
+- **What the project's orchestrator did:**
+  `orchestrator_runs {"project_key":"HERO","since":"2026-12-24T10:00:00Z"}` lists
+  its runs, newest first: state, what woke it, cost, models, calls by tool,
+  errors. 20 in one answer (`limit` up to 100): while it has `next_before`, call
+  again with that as `before` and the same `since`. With `run_id` you get the
+  calls of one run in order, 150 at a time: while it has `more_calls`, call again
+  with `skip_calls` = how many you have read. `incomplete` is not about pages: a
+  part of the session is not stored. Any key with `tasks:read` may list the
+  runs, but not a run itself and not a key with an area limit; the calls of a
+  run only the person whose computer hosted it.
+
+## The role of your key
+
+A key can have a role; a refusal "api token lacks the … scope" names it. Do not
+look for a way around it: the work belongs to another key (guide topic "roles").
+
+- **Project manager** (the session the owner manages the project with):
+  `orchestrator_settings {"project_key":"HERO"}` and `update_orchestrator` set
+  on, paused, goal, live executors, heartbeat and what each open session is for.
+  `update_orchestrator` needs your own `session_id`.
+  `daily_usd` and `reviews_daily_usd` (the limit of the hosted reviews, when
+  the owner gave them one) only go down; ask the owner to raise them. After every change
+  write a `wal_append` entry of the kind DECISION with the reason. This key
+  takes no tasks and gives no verdicts.
+  It watches the orchestrator with `orchestrator_runs` and `standing` (above).
+- **Dispatcher** hands out and starts runs, **executor** claims and reports,
+  **technical lead** gives verdicts, always with the `review_id` it was given.
+- A key without a role does all of the last three, as before.
 
 ## Rooms
 
@@ -399,6 +483,8 @@ review expires and the owner is notified once.
 
 `get_task` of an open task with a tier returns `estimate`, one entry per tier in force: `median_usd`, `p25_usd` and `p75_usd` of what the done tasks of the same tier in the project cost, `done_tasks` they were counted from, `left_out` (spend not known) and `task_keys` of the last 20. With fewer than 5 such tasks `enough` is false and there are no numbers. It is a comparison, not a budget: do not stop or cut work because of it.
 
+`spend.reviews_today` {usd, count, unknown} is what the hosted reviews of the task cost today (UTC); each one in `reviews` has its `cost_usd`.
+
 Codex threads the runner serves (`iamhero codex on`) count in `spend.sessions` too, with the tokens of the subagents they start: the runner reads the numbers from Codex's own files about once a minute and sends no text. Claim with `session_id: "codex-<thread id>"` (`$CODEX_THREAD_ID` in a Codex shell), or the tokens belong to no task. A review needs no claim: when a Codex session ends a review in progress (one of `start_review`, or one iamhero asked it for) with `review_task` and its `session_id`, its answers from the start of the review to the verdict count for the task, at most the last 2 hours. A verdict that ends no review counts nothing. The GPT models Codex works with are priced; its automatic reviewer (`codex-auto-review`) has no published price, so its answers are in `unpriced_answers` and `partial` is true.
 
 Pi sessions in an allowed folder (`iamhero pi allow`) count in `spend.sessions` as well: when Pi settles, the hook reads the token counts from Pi's session file and sends numbers only. Models in the price list (Claude and the GPT models of Codex) are priced, others are in `unpriced_answers`. It needs version 6 of the Pi extension: `iamhero pi install`, then `/reload` in an open Pi session.
@@ -434,9 +520,9 @@ The Stop hook uploads only new transcript turns when the stored prefix still
 matches. It sends a full transcript after a prefix change or when connected
 to a hub that does not support suffix uploads.
 
-- **Append one entry** after every finished lane, push, deploy, decision or abandoned path: `wal_append {"project_key":"HERO","title":"HERO-12 import fixed","kind":"RESULT","body":"...","task_keys":["HERO-12"],"commits":["a1b2c3d4"],"session_id":"<your session id>"}`. When a lead runs lanes or sub-agents, the lead writes the entry; lanes report to the lead. Pass your own `session_id`: the Stop hook looks for an entry of your session after a push, a deploy or a teammate's finished-work report and blocks the stop once when there is none.
+- **Append one entry** after every finished lane, push, deploy, decision or abandoned path: `wal_append {"project_key":"HERO","title":"HERO-12 import fixed","kind":"RESULT","body":"...","task_keys":["HERO-12"],"commits":["a1b2c3d4"],"session_id":"<your session id>"}`. When a lead runs lanes or sub-agents, the lead writes the entry; lanes report to the lead. Pass your own `session_id`: the Stop hook looks for an entry of your session after a push to the main branch, a merge, a deploy or a teammate's finished-work report and blocks the stop once when there is none.
 - **Kind:** `RESULT` something finished and checked, `DECISION` a choice with its reason, `LIVE` something now running on production, `NOTE` anything else (default).
-- **A good entry** has a one-line `title` that names the task and the outcome, and a short markdown `body`: what was observed, each claim with `[source: commit, test, URL, command output]` (an unchecked one says `[unverified]`); decisions with `why:`; negative results (what did not work and why, so nobody repeats it); open items with an owner and a done-check; questions for the owner on an `owner:` line. No narration: details live in specs and task reports, link them with `task_keys` and `commits`.
+- **A good entry** has a one-line `title` that names the task and the outcome, and a short markdown `body`: what was observed, each claim with `[source: commit, test, URL, command output]` (an unchecked one says `[unverified]`); decisions with `why:`; negative results (what did not work and why, so nobody repeats it); open items with who does them and a done-check. The owner does not read the WAL: what waits for them is an `ask_owner` on the task, and the entry only names it (`HERO-12 Q2`), never an `owner:` line alone. No narration: details live in specs and task reports, link them with `task_keys` and `commits`.
 - **Never edit or delete.** A correction or a closed item is a new entry (`- closed: ... [source]`). The server sets the time; do not type one.
 - If the WAL tools are missing or iamhero is unreachable, say so and carry on; do not write the state into a file in the repo.
 - **The Stop check is per repo.** It runs only in Claude Code sessions, where the repo has a file `.iamhero/wal` with the project key in it (one line, e.g. `DEMO`); without the file nothing is checked. It reminds once per stop, and passes with a warning when iamhero cannot be asked.

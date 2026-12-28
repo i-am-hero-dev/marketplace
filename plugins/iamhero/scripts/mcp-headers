@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# mcp-headers: the Authorization header for the iamhero MCP server, read
+# mcp-headers: the headers for the iamhero MCP server, with the access
 # from the token `iamhero login` saved. Claude Code runs it as the MCP
 # server's headersHelper and expects a JSON object of headers on stdout.
 set -u
@@ -14,6 +14,11 @@ if [[ ! "$TOKEN" =~ ^[A-Za-z0-9_.-]+$ ]]; then
     printf '{}\n'
     exit 0
 fi
+# "Connection: close" gives every call its own connection. Claude Code keeps one
+# open between calls, and after about a quarter of an hour without a call it can
+# be dead without Claude Code knowing: the next call then failed with ECONNRESET.
+# A new connection costs about 0.1 s, a lost claim_task or report_progress more.
+#
 # X-Iamhero-Session tells apart parallel Claude Code sessions that share
 # this token. The value must stay the same for the whole session, so it is
 # the pid of the nearest ancestor process that is Claude Code: "claude",
@@ -89,7 +94,7 @@ SESSION="${HOSTTAG}-${CLAUDE_PID}"
 START="$(proc_start "${CLAUDE_PID:-0}" || true)"
 [[ -n "$START" ]] && SESSION="${SESSION}-${START}"
 if [[ ! "$SESSION" =~ ^[0-9]+-[0-9]+(-[0-9]+)?$ ]]; then
-    printf '{"Authorization":"Bearer %s"}\n' "$TOKEN"
+    printf '{"Authorization":"Bearer %s","Connection":"close"}\n' "$TOKEN"
     exit 0
 fi
-printf '{"Authorization":"Bearer %s","X-Iamhero-Session":"%s"}\n' "$TOKEN" "$SESSION"
+printf '{"Authorization":"Bearer %s","Connection":"close","X-Iamhero-Session":"%s"}\n' "$TOKEN" "$SESSION"

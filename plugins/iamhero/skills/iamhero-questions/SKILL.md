@@ -120,8 +120,11 @@ The owner is asked only when two models cannot agree.
 
 A step from "Only the owner" needs their permission also when the models agree.
 Ask for it with `owner_hands`, which says what only the owner can give: a
-secret, an account, a sign-in, a permission. Such a question needs no
-positions. Do not use it for a decision that two models can take.
+secret, an account, a sign-in, a permission, or a command that only they may
+run: then write the exact command and its folder there. The owner does not want
+to run commands: ask for one only when no workflow or tool can do the step after
+their yes, and say so in `tried`. Such a question needs
+no positions. Do not use it for a decision that two models can take.
 
 `ask_owner` refuses a question that has neither.
 
