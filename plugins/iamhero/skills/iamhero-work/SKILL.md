@@ -24,9 +24,10 @@ The loop, in short:
    someone else unless the owner asked for them. Set it with
    `create_task` / `update_task` `assignee` (member name or user id).
 2. **Read**: `get_task {"task_key":"HERO-12","view":"brief"}`: the task, the
-   points of its newest review, the newest decisions and the spec review.
+   points of its newest review, the last decision per topic and the spec review.
    `left_out` says what else there is: `"comments":true` without `view` gives it.
-   After a `back` those points are the scope; anything new is a follow-up task.
+   After a `back` those points are the scope: name the ones you fix in your
+   first progress comment; anything new is a follow-up task.
    Other open tasks of its epic own their work: do not change it, open one only
    if you touch its area, and name those in your first progress comment.
 3. **Claim** before the first edit: `claim_task`. The task moves to
@@ -269,7 +270,8 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
   since: name the task key in every commit message or the commit in your hand-over.
 - After four backs of a task on one day `start_review` is refused and names a
   `decision` comment that iamhero wrote: another model answers it (`kind` `decision`),
-  then one more review can start.
+  you record the outcome with `ask_owner` and both comments in `positions`, then
+  one more review can start.
 - `start_review` refuses a commit that has its verdict. `"again": true` with a
   `reason` and a `brief` starts it once more, only for a measurement on
   production. An open session (`session_id`) gets the brief from iamhero.
