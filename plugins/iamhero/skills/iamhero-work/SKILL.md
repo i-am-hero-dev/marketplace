@@ -236,6 +236,8 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
 - `start_review {"task_key","sha","reviewer"}` before a reviewer starts; a
   second one is refused with the reviewer's name. It returns a `review_id`:
   give it to the reviewer. `end_review` with it drops the review without a verdict.
+  With the reviewer `Codex` and no `session_id` iamhero starts a Codex session on
+  the owner's runner that reviews the commit: send no message.
 - **You review**: pass the `review_id` you were given to `review_task`; that
   ends the review. Never take the id from `get_task`: it may be a newer
   review than yours. The verdict of a replaced review is saved, nothing else.
@@ -384,7 +386,8 @@ review moves the task to in_progress: fix it, push, and hand over the new
 commit, which gets a review of its own. Never start or answer such a review
 yourself, except a codex one your session was asked for:
 
-**A codex review asked of you.** A tier's `codex` reaction asks one open Codex
+**A codex review asked of you.** A tier's `codex` reaction uses a Codex session
+on the owner's runner. When the runner cannot, it asks one open Codex
 session of the owner that did not work on the task. The message from iamhero
 names the task, the commit and a `review_id`. Read them, do not claim the task or
 change its files, and post `review_task` with that `review_id` and your own
