@@ -116,6 +116,10 @@ The loop, in short:
    may change and remove scenarios, also one on the same key, and so may the
    one that created the task, as long as it held no claim in the cycle.
    A client that names no session counts as every session of its key.
+   The report moves the task to review itself. In a project that works through
+   pull requests `update_task` with `status: review` is refused: call `open_pr`,
+   then report; work without code says `no_code: true`. A done task is opened
+   again by a person first, or its new work gets a task of its own.
    Every hand-over fills `pre_reads`: one entry per read of the work by another
    model before it, or `[]` when there was none, such as
    `"pre_reads":[{"model":"Claude Fable","cost_usd":1.2,"findings":{"blocker":1,"should":2,"nit":0},"fixed":3,"classes":["lost update"]}]`.
