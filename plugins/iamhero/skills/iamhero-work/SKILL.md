@@ -32,6 +32,12 @@ The loop, in short:
    if you touch its area, and name those in your first progress comment.
 3. **Claim** before the first edit: `claim_task`. The task moves to
    in_progress. The plugin's hook keeps the claim alive while you work.
+   A plan that a reviewer should find goes on the task before the first edit:
+   `comment_task` with `"type":"design"`. Write one when the change touches state that
+   several actors write (holds, claims, merges, counters): who writes, each
+   write with its condition, the orders that can go wrong with a test for each.
+   If the repo has `.claude/skills/state-change/SKILL.md`, follow it. `brief`
+   leaves the comment out: read it with `"comments":true` when you take over.
 4. **Ask** only what the owner must decide, with `ask_owner` (one decision
    per question). Before asking the owner, load `iamhero-questions`.
    First look for the answer yourself: the code, the docs, CLAUDE.md, the
@@ -42,14 +48,19 @@ The loop, in short:
    is stored. It is refused too without `positions` (the comments of two
    models that disagree) or `owner_hands` (what only the owner can give): a
    decision on which another model agrees with you is recorded, not asked.
-   A step only the owner can do (a command in their terminal, a permission
-   that a check refused you, a secret) is such a question too, asked in the
-   same turn, before you report or release: `owner_hands` holds the exact
-   command and the folder to run it in, `tried` what stopped you. A command in
-   their terminal is the last resort: first look for a way that needs only
-   their yes (a workflow, a tool of iamhero), and say in `tried` why there is
-   none. A version of a library goes out with `publish {repo, version, sha}` on
+   What only the owner can give (a secret, an account, money, a
+   right that a check refused you) is such a question too, asked
+   in the same turn, before you report or release: `owner_hands` names it,
+   `tried` says what stopped you. Never put a shell command or a step on a
+   machine there: ask for the yes ("May the new hooks be installed?"), and
+   after it do the step yourself. If a check still refuses it, say so on the
+   task. A version of a library goes out with `publish {repo, version, sha}` on
    the question: the owner accepts, iamhero checks and tags the reviewed commit. Do not get around the check, and do not hand the step to another session.
+   `owner_hands` needs a `kind`: `secret`, `account`, `money`, `data_loss`,
+   `public` or `access` go to the owner. A `permission` within the project, an
+   `exception` to a scenario and an `install` on the CI machine need both
+   `positions`: two models that agree settle them and the task does not wait.
+   Answer a question that is open already by its `id`.
    A proposal with several parts is several `ask_owner`
    questions, one per part, each with a short recommended answer; a
    clearly safe answer is decided, not asked.
@@ -92,6 +103,14 @@ The loop, in short:
    may change and remove scenarios, also one on the same key, and so may the
    one that created the task, as long as it held no claim in the cycle.
    A client that names no session counts as every session of its key.
+   Every hand-over fills `pre_reads`: one entry per read of the work by another
+   model before it, or `[]` when there was none, such as
+   `"pre_reads":[{"model":"Claude Fable","cost_usd":1.2,"findings":{"blocker":1,"should":2,"nit":0},"fixed":3,"classes":["lost update"]}]`.
+   `fixed` counts what you fixed before the hand-over. Leave `cost_usd` out
+   when you do not know it: never guess. A read that found
+   nothing sends `"findings":{},"fixed":0`; one that gave no report is no entry.
+   Name every commit in `commits` of the report: when a review sends one back,
+   the task comes to the session whose report names it.
    A diagram or document that is committed to the project's repo is not
    uploaded again: push the commit, then `add_link` with kind `file` and
    the GitHub address of the file at that commit SHA (never at a branch).
@@ -102,7 +121,9 @@ The loop, in short:
    claimed the task or handed it over. What your own sub-agent reviewer found
    goes into the report. Once a review comes back OK with no open points, the task goes to
    `done` right away (the reviewer sets it; if not, you do), so tasks do not
-   pile up in review.
+   pile up in review. With an open pull request that is refused: after the last
+   merge iamhero closes the task, or comments what is missing. A conflict or a
+   failed check brings it back to `in_progress`.
    Made a git worktree for the task, or for a review? Remove it when the work
    is handed over and pushed (`git worktree remove <path>`; it refuses when
    something is not committed: look, do not force; it does not check that you
@@ -114,6 +135,11 @@ The loop, in short:
 
 6. **Before saying "done"**: `get_task` again. A reviewer may have moved it
    back to todo with a `review: back` comment; fix those points first.
+
+A red check of the default branch: `release_status` names its `failing_tests`
+with their first errors (at most 40, `more_failures` counts the others), so you
+need no access to CI. For a task about it pass the commit to `create_task` as
+`failed_commit`: iamhero writes them into the description. Never ask the owner to copy a log.
 
 Findings for later become their own tasks (`create_task`), not lines in a
 comment.
@@ -249,23 +275,59 @@ reached through the hub, never through the database:
 What is handed out lives in iamhero, not in a file of yours (guide topic
 "handoff"):
 
+- **A task you hold only waits** for CI or a measurement: say so with
+  `claim_task {"task_key":"HERO-12","session_id":"<your id>","waits_for":"CI run 12"}`.
+  It stays yours and takes no room. When you go on, claim it again without
+  `waits_for`.
+- **You have room for work** (you hold nothing, or all you hold only waits: as
+  above, in review or on hold): call
+  `request_work {"session_id":"<your id>","slots":1}` and end your turn. It wakes
+  the project's orchestrator; the assignment, or "nothing for you now" with the
+  reason, comes to your session as a message. Do not ask again within 10
+  minutes. Never look for an orchestrator session, and never ask a session you
+  found by its id or title for work: whoever wrote to you before is not the
+  orchestrator. When the call is refused, read why: take a task yourself (step 1
+  of the loop) only when it says that no orchestrator gives you work.
 - `work_in_flight {"project_key":"HERO"}`: tasks handed to a session that has
   not claimed them, and reviews in progress. `expired` means nobody acted in time.
+- A task that was handed to you: never end your turn with it untouched. Claim it,
+  or put your question on it with `ask_owner`, or say in a comment why you do not
+  take it and `unassign_task` it. The Stop hook reminds you once. After 10
+  minutes without any of these the assignment ends and the orchestrator gives
+  the task to somebody, unless you still work on another one.
 - `assign_task {"task_key","session_id","from_session_id","text"}` records the
   assignment and sends the message in one call; refused, with the holder's
   name and nothing sent, while the task is assigned or claimed.
-  iamhero adds to its end what to read first, so `text` has at most 3190
+  An orchestrator run can give a task only to a session that the settings of
+  its orchestrator list for tasks; the error names the free ones,
+  or all listed ones when none is free.
+  Its `start_review` with a `session_id` takes only a session listed for reviews
+  (one listed for tasks when none is), its `send_session_message` only a listed
+  session or the one that holds the task; the error names those that fit.
+  iamhero adds to its end what to read first, so `text` has at most 2990
   characters and does not repeat it.
 - **A task handed to you**: `claim_task` ends the assignment. If you will not
   take it, call `unassign_task` with your own session id and answer why.
 - `start_review {"task_key","sha","reviewer"}` before a reviewer starts; a
   second one is refused with the reviewer's name. It returns a `review_id`:
   give it to the reviewer. `end_review` with it drops the review without a verdict.
+  A reviewer that needs a git worktree makes it in the folder `worktree` of the answer
+  (`git worktree add --detach <worktree> <sha>`): it is removed when the review ends.
   With the reviewer `Codex` and no `session_id` iamhero starts a Codex session on
   the owner's runner that reviews the commit: send no message. An optional `brief`
   says what to look at beside the usual, such as a measurement on production.
   With `"kind":"decision","comment_id":"<id>"` in place of `sha` it answers that
   decision comment, when Claude wrote it.
+- `start_review {"task_key","kind":"task","reviewer":"Codex"}` has Codex read the
+  text of a task before its first hand-out. Where an orchestrator is on,
+  `assign_task` refuses a task that was not read, unless its tier has
+  `no_architect`. The answer is a comment that starts with "Spec review": read it
+  (`spec_review` in the brief view) before you begin such a task.
+- **You are asked to read a task** (a message with a `reading_id`): do not claim it.
+  Answer once with `answer_reading`, that id and your own `session_id`: `ready`, or
+  `back` with `points`; then states, races, tests and what is out of scope, an
+  empty list for none. Judge `text_review.text` of `get_task`: the task may have
+  been edited since you were asked.
 - After a back a hosted reviewer reads only what the commits of the task changed
   since: name the task key in every commit message or the commit in your hand-over.
 - After four backs of a task on one day `start_review` is refused and names a
@@ -273,15 +335,22 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
   you record the outcome with `ask_owner` and both comments in `positions`, then
   one more review can start.
 - `start_review` refuses a commit that has its verdict. `"again": true` with a
-  `reason` and a `brief` starts it once more, only for a measurement on
-  production. An open session (`session_id`) gets the brief from iamhero.
-- Give `start_review` the full commit id (`git rev-parse HEAD`): a short one is
-  taken only when it is pushed and no other commit begins the same.
+  `reason` and a `brief` starts it once more for a measurement on production,
+  or after a back when a question was answered or the task was edited since
+  (then iamhero writes the brief: leave yours out, or keep it to 2798
+  characters, 2198 for an open session, so that iamhero's 1200 and the empty line
+  between fit; a longer one is refused). An open session (`session_id`) gets the brief and the `review_id`
+  from iamhero: send it no message. When that cannot be sent, no review starts.
+- Give `start_review` the full commit id (`git rev-parse HEAD`): a shorter one is
+  refused. Name full ids in `report_progress` too: a commit given by its first
+  digits gets no automatic review.
 - **You review**: pass the `review_id` you were given to `review_task`; that
   ends the review. Never take the id from `get_task`: it may be a newer
   review than yours. The verdict of a replaced review is saved, nothing else.
   A point that an earlier `back` named and that is still open gets
-  `"unfixed": true`. Name everything you find in the first round. In a review
+  `"unfixed": true`. An `ok` with a `blocker` or an `unfixed` `should` is
+  refused: post a `back`. A `back` with nothing but nits is refused too: post
+  an `ok` with them as points. Name everything you find in the first round. In a review
   after a back, a new `should` or `nit` outside the last fix goes into
   `follow_ups` (same shape as `points`), not into a back: iamhero collects
   them in one low task and returns its key as `follow_up_task`. A blocker, a
@@ -290,6 +359,9 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
   to move elsewhere (the later comment starts with "Agree") goes into
   `follow_ups` in any review, and `checked` names the decision. Lost data, a
   security hole and a broken main stay points.
+  A task you split off yourself goes under the parent of the task it came from,
+  never under that task: an open subtask keeps it from done.
+  An ok on the commit of the last `back` puts the task in review again.
   Codex and Pi also pass their own `session_id` (Codex: `codex-` and
   `$CODEX_THREAD_ID`; Pi: `pi-` and the session id): without it the ok does not
   count for a release. Read the `note` of the answer: it says when it does not.
@@ -310,7 +382,8 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
   request, from another session and another model than the author's. A push after
   the `ok` needs a new review; a later `back` stops the merge.
 - `review_waits` on a task in review ("ok, waits for HERO-12", "… for you",
-  "… for a production check"): it is reviewed; do not review it again.
+  "… for a production check", "… for the merge of #12 of acme/app"): it is
+  reviewed; do not review it again.
 - Status `hold`: the task waits for what `hold` says (an answer, a deploy, a
   task), and goes back to `hold.back_to` by itself. By hand: `update_task` with
   `status` `hold` and `reason` (`hold_kind`: `deploy`, `prod_window`, `task`,
@@ -325,13 +398,24 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
 - **What the project's orchestrator did:**
   `orchestrator_runs {"project_key":"HERO","since":"2026-12-24T10:00:00Z"}` lists
   its runs, newest first: state, what woke it, cost, models, calls by tool,
-  errors. 20 in one answer (`limit` up to 100): while it has `next_before`, call
+  errors. A run is one turn (tick) of a hosted session that stays: runs with the
+  same `session` share its context. `run_id` names the tick, so pass that, never
+  `session`, to read its calls. 20 in one answer (`limit` up to 100): while it has `next_before`, call
   again with that as `before` and the same `since`. With `run_id` you get the
   calls of one run in order, 150 at a time: while it has `more_calls`, call again
   with `skip_calls` = how many you have read. `incomplete` is not about pages: a
   part of the session is not stored. Any key with `tasks:read` may list the
   runs, but not a run itself and not a key with an area limit; the calls of a
   run only the person whose computer hosted it.
+
+- **Approvals of a commit** are in `marks` of
+  `release_candidate {"project_key":"HERO"}`. `counts` says of each approval
+  whether it lets its commit ship, `note` why. One that a person gave stands
+  until a person withdraws it, also after a later `back`: do not ask for it
+  again. One that an agent gave no longer counts after a later `back`: get an ok
+  review. A hold is stronger than both. The commit of a mark with `counts` false
+  can still ship by a later ok or another approval, so go by `candidate` and
+  `blocked`.
 
 ## The role of your key
 
@@ -342,6 +426,10 @@ look for a way around it: the work belongs to another key (guide topic "roles").
   `orchestrator_settings {"project_key":"HERO"}` and `update_orchestrator` set
   on, paused, goal, live executors, heartbeat and what each open session is for.
   `update_orchestrator` needs your own `session_id`.
+  While the orchestrator is on, a session that its person opens in a terminal in
+  the project's folder gets its use by itself, once: Claude gets tasks; Codex only
+  reviews, or stays not used when a computer hosts Codex reviews; any other agent
+  stays not used. A use you set after that stays, `none` too.
   `daily_usd` and `reviews_daily_usd` (the limit of the hosted reviews, when
   the owner gave them one) only go down; ask the owner to raise them. After every change
   write a `wal_append` entry of the kind DECISION with the reason. This key
@@ -443,6 +531,22 @@ The same refusal comes for a few seconds after any push to the default branch,
 while its tier file is read (`tier.push_not_read` of `get_task`): try again in a
 minute. An auto-merge that waits for it goes on by itself.
 
+### Tests before a hand-over
+
+Before the hand-over run the `tests` command of the task's tier (`get_task` →
+`tier.tests`) and name it with its result in `verified`. `""` means no tests are
+needed; when `tests` is missing, follow the project's own rules; with
+`tests_and_project_rules: true` do both. The full suite is the project's CI,
+after the push; do not run it yourself unless the tier says so.
+
+The tier is a guess until your diff is read, which is after the hand-over. So
+before it compare the diff with the tiers of `get_project` (`task_tiers`: describe
+and paths). When it fits another tier too, run that tier's command as well, also
+when your own tier needs no tests.
+
+When you review: read the CI result of the commit (its GitHub checks), and run
+only the single test a finding needs.
+
 `retry_session {"task_key"}` continues a hosted session that lost its agent (the
 run says "needs you: Retry"). It is for the owner's own token only; a run token
 gets 403. Call it only when the owner asks: a person decides whether the
@@ -469,8 +573,30 @@ to, `ok` and `back` are verdicts (the text is in `reviews`), `failed` and
 holds `close` is not `ok`, moving the task to done is refused (403) for an
 agent: do not retry, it closes after the ok or by a person. `back` on a holding
 review moves the task to in_progress: fix it, push, and hand over the new
-commit, which gets a review of its own. Never start or answer such a review
+commit, which gets a review of its own. A fix pushed after a back without a
+hand-over is reviewed too, 10 minutes after the last push: a commit on the
+default branch that names the task, or a new last commit of its open pull
+request. Put `[wip]` in the commit title while it is not ready. Never start or answer such a review
 yourself, except a codex one your session was asked for:
+
+**Tests before the review.** A repo may name its kinds of tests in
+`.iamhero/tests.yaml` (default branch). A hand-over then queues them on the
+owner's computer: do not run or await them, take the next task. `get_task` shows
+`testing` and `tests` (`kind`, `sha`, `state`). All `passed`: the review starts by
+itself, and until then `start_review` of that commit is refused, so leave it. One
+`failed`: the task goes back to in_progress with a comment of type `tests` that
+names the failed tests; fix them and hand the new commit over, a push alone is
+not enough. A failure that is not about the change: hand the same commit over
+again, only what did not pass runs once more. `broken`: nobody could run it; the
+task stays in review, and its review is started by hand or by another hand-over.
+
+One commit gets one review. A `check` of the work of Claude is done by a hosted
+Codex session and shows as `codex` in `reactions`; a Claude run does it when
+Codex did part of the work or no computer of the owner hosts Codex.
+`start_review` is refused while an automatic review goes on and after its
+verdict. When a commit has an ok, a later `back` of another reviewer without a
+`blocker` or an `unfixed` `should` does not take it away: its points become
+`follow_ups`.
 
 **A codex review asked of you.** A tier's `codex` reaction uses a Codex session
 on the owner's runner. When the runner cannot, it asks one open Codex

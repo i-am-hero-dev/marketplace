@@ -120,11 +120,29 @@ The owner is asked only when two models cannot agree.
 
 A step from "Only the owner" needs their permission also when the models agree.
 Ask for it with `owner_hands`, which says what only the owner can give: a
-secret, an account, a sign-in, a permission, or a command that only they may
-run: then write the exact command and its folder there. The owner does not want
-to run commands: ask for one only when no workflow or tool can do the step after
-their yes, and say so in `tried`. Such a question needs
+secret, an account, money, access. Never a shell command or
+a step on a machine: ask for the yes, and after it a session does the step. An
+owner who wants to do it themselves says so in the answer. Such a question needs
 no positions. Do not use it for a decision that two models can take.
+
+Say what it is in `kind`. Only the owner gives `secret`, `account`, `money`,
+`data_loss`, `public` and `access` (also a step that a check refused you). The
+kinds `permission` (a step within the project), `exception` (to a scenario) and
+`install` (on the CI machine) are settled by two models: give `owner_hands`,
+the `kind` and both `positions`. When they agree it is stored answered and the
+task goes on; the owner is asked only when they do not. An agreement gives you
+no right that a check refused.
+
+A question that is open already is answered by its id, never asked a second time:
+`{"id":"Q2","answer":"…","positions":[…]}`, for an older one with its `kind` too.
+The comment that agrees is written after the question. Without positions
+`answer` is what the owner said in the chat.
+
+Never ask the owner to copy text that iamhero or an agent can read. What failed
+in a red check is in the description of its task and in `release_status`
+(`failing_tests`), also for a session without access to CI. When it is not there
+(`log` is `unread`), run the failing check's tests yourself, or say in a comment
+what is missing and leave the rest to a session that can read the log.
 
 `ask_owner` refuses a question that has neither.
 
