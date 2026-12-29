@@ -38,6 +38,19 @@ The loop, in short:
    write with its condition, the orders that can go wrong with a test for each.
    If the repo has `.claude/skills/state-change/SKILL.md`, follow it. `brief`
    leaves the comment out: read it with `"comments":true` when you take over.
+   **Where the code goes** is a rule of the repo, read its CLAUDE.md or
+   AGENTS.md:
+   - It works through branches (it says so, or `.iamhero/pull-requests.yaml`
+     has `required: true`): a worktree and the branch `hero/<KEY>` from the
+     newest default branch before the first edit. When the work is ready, push
+     the branch and call `open_pr {"task_key","repo"}` while you hold the
+     claim. Do not open it by hand: iamhero merges only its own, after an `ok`
+     of another model on the last commit and green checks. After a `back`, a
+     red check or a conflict go on in the same branch; bring it up to date
+     with a merge of the default branch, never a force push. An agent run does
+     none of this: its prompt says what the runner does.
+   - It says nothing: keep its way, usually commits on the default branch.
+     Start no branches there on your own.
 4. **Ask** only what the owner must decide, with `ask_owner` (one decision
    per question). Before asking the owner, load `iamhero-questions`.
    First look for the answer yourself: the code, the docs, CLAUDE.md, the
@@ -571,7 +584,9 @@ report, and push first. `get_task` lists them as `reactions` (`review`, `sha`,
 to, `ok` and `back` are verdicts (the text is in `reviews`), `failed` and
 `expired` mean that nobody gave one, and `reason` says why. While a review that
 holds `close` is not `ok`, moving the task to done is refused (403) for an
-agent: do not retry, it closes after the ok or by a person. `back` on a holding
+agent: do not retry and do not ask the owner to set the status, it closes after
+the ok. When nobody gave a verdict, a comment on the task names the ok that
+ends the hold. `back` on a holding
 review moves the task to in_progress: fix it, push, and hand over the new
 commit, which gets a review of its own. A fix pushed after a back without a
 hand-over is reviewed too, 10 minutes after the last push: a commit on the
