@@ -473,6 +473,12 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
   can still ship by a later ok or another approval, so go by `candidate` and
   `blocked`.
 
+- **Where the checks of a release come from** is `required_checks_from` of
+  `release_candidate`: `main` (the commit itself) or `pull_request` (the last
+  commit of the merged pull request that made it). With `pull_request` a commit
+  pushed straight to the branch holds all later ones until it has green checks of
+  its own; `waits_for_checks` names it.
+
 ## The role of your key
 
 A key can have a role; a refusal "api token lacks the … scope" names it. Do not
