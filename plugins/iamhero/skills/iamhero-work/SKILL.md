@@ -400,6 +400,10 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
   broken rule of the repo, lost data, a security hole or a broken main):
   iamhero files it as a follow-up, and a `back` with nothing else that needs a
   fix is stored as an `ok`.
+  Answer each `@manual` scenario that a read settles (git history, logs,
+  numbers) in `scenario_answers` [{id, passed, evidence}]: with an ok that
+  counts the task can close without another report. Leave out one that needs a
+  person, and `@prod` ones, which iamhero checks itself.
   Read the comments of type `decision` first: a finding that two models agreed
   to move elsewhere (the later comment starts with "Agree") goes into
   `follow_ups` in any review, and `checked` names the decision. Lost data, a
