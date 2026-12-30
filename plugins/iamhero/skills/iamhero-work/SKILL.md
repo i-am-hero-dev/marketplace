@@ -367,6 +367,16 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
 - Give `start_review` the full commit id (`git rev-parse HEAD`): a shorter one is
   refused. Name full ids in `report_progress` too: a commit given by its first
   digits gets no automatic review.
+- `start_review` takes only work of the task: a commit whose full id a report of it names,
+  or the current head of its pull request from `hero/<KEY>`. "is not known as work of" means
+  another one: review the head of the task's own pull request. If the commit is its work,
+  name the full id in `report_progress` first; right after a push, try again in a minute. A
+  verdict at a commit that is not work of the task, ok or back, is only kept as a record:
+  the `note` says so, and it moves neither the status nor the merge. Do not repeat it: end there.
+- A commit on main that names the task or none and that no report names is reviewed for the
+  release alone: its verdict has `commit_only`, `release_candidate` counts it for that
+  commit and no other, and the task stays as it is, closed or not. Its fix is reported on the
+  task: only the ok at a reported commit speaks for the commits below it.
 - **You review**: pass the `review_id` you were given to `review_task`; that
   ends the review. Never take the id from `get_task`: it may be a newer
   review than yours. The verdict of a replaced review is saved, nothing else.
