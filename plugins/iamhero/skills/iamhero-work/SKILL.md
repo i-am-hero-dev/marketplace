@@ -111,6 +111,9 @@ The loop, in short:
    system's old "Split it into subtasks?" offer is the exception: it never blocks
    and is closed by the system (a mixed task now takes the strictest tier of its
    parts and nothing is asked).
+   Cancelling a task closes its open questions (`answered_with` moot, "Task
+   cancelled: <reason>"), except one with `commits`. That is nobody's decision:
+   if the task is opened again, ask anew what still matters.
    A question can come back instead of reaching the owner (`get_task`:
    `returned` with `returned_reason`, also sent to your session): do what the
    reason says and go on with your recommendation. It is not the owner's answer.
