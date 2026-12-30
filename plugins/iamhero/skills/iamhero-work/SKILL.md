@@ -395,7 +395,11 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
   or a should: it goes into `follow_ups` in any review, the first too. After
   a back start every point, also a carried one, with "Regression:" (the
   change loses what worked), "Unmet:" (the Done or a scenario is not met
-  yet) or "New case:".
+  yet) or "New case:". A rare case as above that is among the points gets
+  `"new_case": true` (never a point still open, a fault of the changed code, a
+  broken rule of the repo, lost data, a security hole or a broken main):
+  iamhero files it as a follow-up, and a `back` with nothing else that needs a
+  fix is stored as an `ok`.
   Read the comments of type `decision` first: a finding that two models agreed
   to move elsewhere (the later comment starts with "Agree") goes into
   `follow_ups` in any review, and `checked` names the decision. Lost data, a
