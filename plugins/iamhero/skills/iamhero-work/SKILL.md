@@ -32,6 +32,9 @@ The loop, in short:
    if you touch its area, and name those in your first progress comment.
 3. **Claim** before the first edit: `claim_task`. The task moves to
    in_progress. The plugin's hook keeps the claim alive while you work.
+   Closing the session releases its claims: in a session that was closed and
+   resumed, claim again before you go on.
+   (A Codex or Pi claim taken shortly before the closing waits for its lease.)
    A plan that a reviewer should find goes on the task before the first edit:
    `comment_task` with `"type":"design"`. Write one when the change touches state that
    several actors write (holds, claims, merges, counters): who writes, each
