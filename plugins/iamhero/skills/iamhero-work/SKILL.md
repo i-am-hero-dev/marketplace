@@ -441,6 +441,10 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
   `status` `hold` and `reason` (`hold_kind`: `deploy`, `prod_window`, `task`,
   `other`). You may claim such a task; if you know a way around, say it in one
   line: `lift_hold`.
+  When you wait for an answer, use `hold_kind` `decision` with the id of your
+  decision comment, or of the question, in `hold_ref`: it ends with the answer. A plain
+  hold without `hold_until` that you put while one of them is open does so too:
+  give it a date when it waits for something else.
 - **What is stuck:** `list_tasks {"project_key":"HERO","status":"review"}`, then
   `"status":"hold"`, gives each task `standing`: the last `verdict` (ok, back,
   none) with `verdict_at` and its `sha`, `unreviewed` (handed over again since),
