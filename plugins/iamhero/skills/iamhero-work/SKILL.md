@@ -132,6 +132,9 @@ The loop, in short:
    pull requests `update_task` with `status: review` is refused: call `open_pr`,
    then report; work without code says `no_code: true`. A done task is opened
    again by a person first, or its new work gets a task of its own.
+   When other tasks have all of the work, also say which:
+   `"covered_by":[{"task_key":"DEMO-2","what":"the import","evidence":"commit <full id>"}]`,
+   one entry per part. A done task needs `evidence`, an open one does not.
    Every hand-over fills `pre_reads`: one entry per read of the work by another
    model before it, or `[]` when there was none, such as
    `"pre_reads":[{"model":"Claude Sonnet","cost_usd":0.67,"findings":{"blocker":1,"should":2,"nit":0},"fixed":3,"classes":["lost update"]}]`.
@@ -334,6 +337,12 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
   An orchestrator run can give a task only to a session that the settings of
   its orchestrator list for tasks; the error names the free ones,
   or all listed ones when none is free.
+  A task that a review sent back has more rules for a run: while the session
+  that wrote the commit is free, `assign_task` to another session and `start_run`
+  are refused and name it (not when it waits for a usage limit or gave the task
+  back); a session that is not free is refused too, also the author, because a
+  back never waits behind other work. When nobody is free, leave the task:
+  iamhero looks every minute and gives it to the first session that is free.
   Its `start_review` with a `session_id` takes only a session listed for reviews
   (one listed for tasks when none is), its `send_session_message` only a listed
   session or the one that holds the task; the error names those that fit.
