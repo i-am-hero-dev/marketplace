@@ -432,6 +432,12 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
   point, and so do a fault that already shows, lost data, a security hole
   and a broken main. An agent's edit of the description takes no other
   point away: only a decision in force or a person does.
+  Judge the change of the task alone: `git diff <default branch>...<commit>`
+  and how its merges resolved conflicts (`git show --remerge-diff`). Code that
+  a merge of the default branch brought in belongs to its own tasks, with
+  their decisions: at most a follow-up, without `harm`. When the change causes a fault in
+  another file, `where` names the file of the change; a hosted `back` that
+  names only other files is refused as "outside the change of this task".
   Every point, a nit too, has `"likelihood"`: `now` (production hits it
   today, or a test or log shows it), `sometimes` (a real but uncommon
   condition: a retry, a restart, a slow remote) or `theoretical` (an order
