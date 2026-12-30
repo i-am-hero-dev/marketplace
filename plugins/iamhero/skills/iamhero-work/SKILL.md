@@ -411,7 +411,9 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
   release alone: its verdict has `commit_only`, `release_candidate` counts it for that
   commit and no other, and the task stays as it is, closed or not. Its fix is reported on the
   task: only the ok at a reported commit speaks for the commits below it.
-- **You review**: pass the `review_id` you were given to `review_task`; that
+- **You review**: start the `where` of a point about code with the file from the
+  root of the repo (`internal/x.go:12`, a name with a space in backticks): later reviews of that file get the point
+  by it. Pass the `review_id` you were given to `review_task`; that
   ends the review. Never take the id from `get_task`: it may be a newer
   review than yours. The verdict of a replaced review is saved, nothing else.
   A point that an earlier `back` named and that is still open gets
