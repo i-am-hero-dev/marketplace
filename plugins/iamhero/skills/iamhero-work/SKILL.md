@@ -378,6 +378,14 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
   `follow_ups` (same shape as `points`), not into a back: iamhero collects
   them in one low task and returns its key as `follow_up_task`. A blocker, a
   point still open and a fault of the fix stay points.
+  A blocker breaks the Done or a scenario of the task or something that
+  worked before the change (or is lost data, a security hole, a broken
+  main). Any other rare case
+  that the change neither makes worse nor claims to cover is never a blocker
+  or a should: it goes into `follow_ups` in any review, the first too. After
+  a back start every point, also a carried one, with "Regression:" (the
+  change loses what worked), "Unmet:" (the Done or a scenario is not met
+  yet) or "New case:".
   Read the comments of type `decision` first: a finding that two models agreed
   to move elsewhere (the later comment starts with "Agree") goes into
   `follow_ups` in any review, and `checked` names the decision. Lost data, a
