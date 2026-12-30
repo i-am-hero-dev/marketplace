@@ -305,6 +305,10 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
   `claim_task {"task_key":"HERO-12","session_id":"<your id>","waits_for":"CI run 12"}`.
   It stays yours and takes no room. When you go on, claim it again without
   `waits_for`.
+- **`waits_for` is for a short wait**: a `critical` or `high` task that has waited
+  15 minutes while you work on another one goes back to `todo` without your
+  claim, with a comment, so that somebody else can do the part that can go on. A
+  task that waits as a whole for another one goes on hold for it.
 - **You have room for work** (you hold nothing, or all you hold only waits: as
   above, in review or on hold): call
   `request_work {"session_id":"<your id>","slots":1}` and end your turn. It wakes
