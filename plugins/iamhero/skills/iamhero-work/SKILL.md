@@ -383,6 +383,8 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
   `decision` comment that iamhero wrote: another model answers it (`kind` `decision`),
   you record the outcome with `ask_owner` and both comments in `positions`, then
   one more review can start.
+  When the task is held on that comment, the answer has to be of the model that did
+  not put the hold; when a person did, two models decide in a comment that names its id.
 - `start_review` refuses a commit that has its verdict. `"again": true` with a
   `reason` and a `brief` starts it once more for a measurement on production,
   or after a back when a question was answered or the task was edited since
