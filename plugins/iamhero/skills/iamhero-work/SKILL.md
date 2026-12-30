@@ -332,6 +332,13 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
   session or the one that holds the task; the error names those that fit.
   iamhero adds to its end what to read first, so `text` has at most 2990
   characters and does not repeat it.
+- **Work from iamhero itself**: while the orchestrator is on, iamhero gives
+  a free session (no claim, no assignment, no open question, within its limits)
+  the first task that can be started and nobody has, at every look, at most
+  one at a time and only critical ones while a step of a critical task has
+  nobody (to start, a back, no review yet, to close). The
+  message says "X is yours: it can be started and nobody has it". Treat it as
+  any assignment: claim it, or `unassign_task` with why.
 - **A task handed to you**: `claim_task` ends the assignment. If you will not
   take it, call `unassign_task` with your own session id and answer why.
 - `start_review {"task_key","sha","reviewer"}` before a reviewer starts; a
@@ -487,6 +494,7 @@ look for a way around it: the work belongs to another key (guide topic "roles").
 - **Project manager** (the session the owner manages the project with):
   `orchestrator_settings {"project_key":"HERO"}` and `update_orchestrator` set
   on, paused, goal, live executors, heartbeat and what each open session is for.
+  The heartbeat is 1 to 1440 minutes.
   `update_orchestrator` needs your own `session_id`.
   While the orchestrator is on, a session that its person opens in a terminal in
   the project's folder gets its use by itself, once: Claude gets tasks; Codex only
