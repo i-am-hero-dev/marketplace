@@ -45,7 +45,9 @@ The loop, in short:
      newest default branch before the first edit. When the work is ready, push
      the branch and call `open_pr {"task_key","repo"}` while you hold the
      claim. Do not open it by hand: iamhero merges only its own, after an `ok`
-     of another model on the last commit and green checks. After a `back`, a
+     of another model on the last commit and green checks, and where the merge
+     policy (`owner_merges` in `.iamhero/pull-requests.yaml`, the tier) leaves
+     it to iamhero. After a `back`, a
      red check or a conflict go on in the same branch; bring it up to date
      with a merge of the default branch, never a force push. An agent run does
      none of this: its prompt says what the runner does.
@@ -93,7 +95,11 @@ The loop, in short:
    X") go on the task too: `ask_owner` with the owner's words in `answer`,
    one question each. They are stored answered, so the task keeps both the
    question and the decision; `tried`, `recommended` and `why` are optional
-   then. Only what the owner said, never your guess.
+   then. Only what the owner said, never your guess. When the owner
+   changes a decision, record a new question with `replaces` (the old id);
+   on a task you hold or held, as an open one, for the owner to answer.
+   Each answer of the owner becomes a `@decided` scenario: answer it in your
+   report, a review checks it, and no agent can change it.
    A task with an unanswered owner question cannot go to done: the move is
    refused and names the open questions, also after a reviewer's OK and when
    the last subtask of a parent finishes (the parent then stays open with a
@@ -122,7 +128,7 @@ The loop, in short:
    again by a person first, or its new work gets a task of its own.
    Every hand-over fills `pre_reads`: one entry per read of the work by another
    model before it, or `[]` when there was none, such as
-   `"pre_reads":[{"model":"Claude Fable","cost_usd":1.2,"findings":{"blocker":1,"should":2,"nit":0},"fixed":3,"classes":["lost update"]}]`.
+   `"pre_reads":[{"model":"Claude Sonnet","cost_usd":0.67,"findings":{"blocker":1,"should":2,"nit":0},"fixed":3,"classes":["lost update"]}]`.
    `fixed` counts what you fixed before the hand-over. Leave `cost_usd` out
    when you do not know it: never guess. A read that found
    nothing sends `"findings":{},"fixed":0`; one that gave no report is no entry.
@@ -592,7 +598,7 @@ agent: do not retry and do not ask the owner to set the status, it closes after
 the ok. When nobody gave a verdict, a comment on the task names the ok that
 ends the hold. `back` on a holding
 review moves the task to in_progress: fix it, push, and hand over the new
-commit, which gets a review of its own. A fix pushed after a back without a
+commit, which gets a review of its own without a wait, whatever the setting and the tier say. A fix pushed after a back without a
 hand-over is reviewed too, 10 minutes after the last push: a commit on the
 default branch that names the task, or a new last commit of its open pull
 request. Put `[wip]` in the commit title while it is not ready. Never start or answer such a review
