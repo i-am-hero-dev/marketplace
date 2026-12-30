@@ -703,9 +703,11 @@ the ok. When nobody gave a verdict, a comment on the task names the ok that
 ends the hold. `back` on a holding
 review moves the task to in_progress: fix it, push, and hand over the new
 commit, which gets a review of its own without a wait, whatever the setting and the tier say. A fix pushed after a back without a
-hand-over is reviewed too, 10 minutes after the last push: a commit on the
+hand-over is reviewed too, 3 minutes after the last push: a commit on the
 default branch that names the task, or a new last commit of its open pull
-request. Put `[wip]` in the commit title while it is not ready. Never start or answer such a review
+request. A push to the open pull request of a task in review gets the
+reviews that a hand-over would get, when nothing was pushed for 3 minutes; a
+hand-over gets them at once. Put `[wip]` in the commit title while it is not ready. Never start or answer such a review
 yourself, except a codex one your session was asked for:
 
 **How CI ended.** `get_task` shows `ci`: for each pull request of the task
