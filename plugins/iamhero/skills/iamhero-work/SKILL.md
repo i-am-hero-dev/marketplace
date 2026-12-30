@@ -666,6 +666,13 @@ advice), `merge` the auto-merge, `close` an agent closing the task. A tier holds
 only with the project's `gates` on. Agents cannot use the tier editor; do not
 change `reactions` in the repo's tier file unless the owner asks.
 
+A tier may also carry `checks: [scenarios]`. With the project's `gates` on, a pull
+request of that tier is merged only when every `@test`, `@command`, `@ui` and `@ci`
+scenario has a `pass` in the last report or was accepted (a `@ci` one: its check on
+the very commit that is merged). `@prod` and `@manual` never hold a merge. A comment
+names the scenarios that hold it: answer them in a new `report_progress` with real
+evidence, no push needed. Never report a pass only to get the merge.
+
 **Automatic reviews.** A hand-over (`report_progress` with `ready_for_review`)
 starts the `check` and `security` reviews of the task's tier, and a `check` of
 every hand-over when the owner switched that on for the project. Another model
