@@ -377,6 +377,12 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
   `back` with `points`; then states, races, tests and what is out of scope, an
   empty list for none. Judge `text_review.text` of `get_task`: the task may have
   been edited since you were asked.
+- **You are handed the text of a task** (`step` `settle_text`: "is its text, not the
+  work"): do not claim the task. Settle the points of its newest "Spec review" with
+  `update_task`, in the description or the scenarios, all changes together; a choice
+  that is only the owner's goes to `ask_owner`. The change ends the step and the text
+  is read again by itself. If you will not do it, say why with `comment_task`, then
+  `unassign_task`.
 - After a back a hosted reviewer reads only what the commits of the task changed
   since: name the task key in every commit message or the commit in your hand-over.
 - After four backs of a task on one day `start_review` is refused and names a
