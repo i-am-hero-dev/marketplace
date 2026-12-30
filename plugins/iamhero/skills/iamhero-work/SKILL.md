@@ -367,6 +367,9 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
   says what to look at beside the usual, such as a measurement on production.
   With `"kind":"decision","comment_id":"<id>"` in place of `sha` it answers that
   decision comment, when Claude wrote it.
+- Work that Codex did, or did a part of, is reviewed by Claude: the reviewer `Claude`
+  and no `session_id` starts a hosted Claude session in the same way, on Sonnet or
+  Fable, one that did none of the work. On other work that name means a sub-agent of yours.
 - `start_review {"task_key","kind":"task","reviewer":"Codex"}` has Codex read the
   text of a task before its first hand-out. Where an orchestrator is on,
   `assign_task` refuses a task that was not read, unless its tier has
