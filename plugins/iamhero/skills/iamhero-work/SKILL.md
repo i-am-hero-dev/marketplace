@@ -354,6 +354,13 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
   take it and `unassign_task` it. The Stop hook reminds you once. After 10
   minutes without any of these the assignment ends and the orchestrator gives
   the task to somebody, unless you still work on another one.
+  A delivered assignment also ends, as `silent`, when the session shows no
+  activity (no prompt, tool call or end of a turn; the poll of its runner and a
+  repeated end of the same turn are none) for 15 minutes without having seen it
+  or in a turn that did not end. An orchestrator run's `assign_task` to such a
+  session, on any task of any project, is then refused (409, nothing recorded or
+  sent) until it shows activity, as it is for a turn with no event for 30
+  minutes; the error names the free sessions.
 - `assign_task {"task_key","session_id","from_session_id","text"}` records the
   assignment and sends the message in one call; refused, with the holder's
   name and nothing sent, while the task is assigned or claimed.
