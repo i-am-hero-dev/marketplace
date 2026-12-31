@@ -884,3 +884,7 @@ on the server later (or a new field of an old tool) is not in the session
 until the user reconnects the iamhero server with `/mcp` (or starts a new
 session). Ask for that instead of working around it with curl or the
 database.
+
+### Review follow-up destinations
+
+Search with `search_tasks`. Set `covered_by` on a follow-up only when another task in the project covers it. If unsure, name it in prose and omit the field. Open work and work completed strictly after review start count as covered. Earlier completion, unknown start for completed work, or cancellation means file again. Invalid keys stop interactive submission. Hosted reviews discard invalid links and keep the work. The covering task stays unchanged. Read `destinations` by one-based follow-up number for covered and filed work. Nits stay in the review.
