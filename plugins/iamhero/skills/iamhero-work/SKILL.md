@@ -443,6 +443,9 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
   by it. Pass the `review_id` you were given to `review_task`; that
   ends the review. Never take the id from `get_task`: it may be a newer
   review than yours. The verdict of a replaced review is saved, nothing else.
+  An `ok` with an id that is no review of this task or, in a project that works
+  through pull requests, with no review at all is refused: `start_review` with the sha and
+  answer it. Only work handed over with `no_code` needs none.
   A point that an earlier `back` named and that is still open gets
   `"unfixed": true`. An `ok` with a `blocker` or an `unfixed` `should` is
   refused: post a `back`. A `back` with nothing but nits is refused too: post
