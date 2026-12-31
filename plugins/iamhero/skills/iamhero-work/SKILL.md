@@ -375,6 +375,10 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
   back); a session that is not free is refused too, also the author, because a
   back never waits behind other work. When nobody is free, leave the task:
   iamhero looks every minute and gives it to the first session that is free.
+  While the open pull requests of the project are two or more for each session
+  listed for tasks, or cannot be counted, a run's `assign_task` and `start_run`
+  refuse a task to start that is not critical, with the count and the limit;
+  approved work, a back and a text to settle go out all the same.
   Its `start_review` with a `session_id` takes only a session listed for reviews
   (one listed for tasks when none is), its `send_session_message` only a listed
   session or the one that holds the task; the error names those that fit.
