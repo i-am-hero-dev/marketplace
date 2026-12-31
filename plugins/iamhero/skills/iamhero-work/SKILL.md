@@ -345,7 +345,8 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
   found by its title for work. When the call is refused, read why: take a task yourself (step 1
   of the loop) only when it says that no orchestrator gives you work.
 - `work_in_flight {"project_key":"HERO"}`: tasks handed to a session that has
-  not claimed them, and reviews in progress. `expired` means nobody acted in time.
+  not claimed them, and reviews in progress; `ended` says how assignments of the last 24
+  hours ended. `expired` means nobody acted in time.
 - A task that was handed to you: never end your turn with it untouched. Claim it,
   or put your question on it with `ask_owner`, or say in a comment why you do not
   take it and `unassign_task` it. The Stop hook reminds you once. After 10
