@@ -432,6 +432,10 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
   For the measurement add `"measure_only": true`: the reviewer then does only
   what the brief asks. It needs an ok that counts on the commit; without it a
   brief comes on top of the whole review.
+- Two hosted reviews of a commit without a verdict refuse the next one, and the
+  refusal says what both stopped at: make a task for that cause. When it is dealt
+  with, `"again": true` with a `reason` starts one more, with no `brief` while the
+  commit has no verdict.
 - Give `start_review` the full commit id (`git rev-parse HEAD`): a shorter one is
   refused. Name full ids in `report_progress` too: a commit given by its first
   digits gets no automatic review.
