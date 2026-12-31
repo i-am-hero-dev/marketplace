@@ -363,6 +363,9 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
   session, on any task of any project, is then refused (409, nothing recorded or
   sent) until it shows activity, as it is for a turn with no event for 30
   minutes; the error names the free sessions.
+- While a step of a critical task has nobody, an orchestrator run's
+  `assign_task`, `start_run` and `start_review` of a lower task are refused and
+  name the critical task: do that step first.
 - `assign_task {"task_key","session_id","from_session_id","text"}` records the
   assignment and sends the message in one call; refused, with the holder's
   name and nothing sent, while the task is assigned or claimed.
