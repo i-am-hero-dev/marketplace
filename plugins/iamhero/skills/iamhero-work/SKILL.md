@@ -673,6 +673,13 @@ before it compare the diff with the tiers of `get_project` (`task_tiers`: descri
 and paths). When it fits another tier too, run that tier's command as well, also
 when your own tier needs no tests.
 
+A tier with `paths` may name `unmatched`, another tier of the set. It applies
+only after the diff was read, to a task that was predicted to be that tier and
+whose diff hit no tier's paths: `tier.from` is then `unmatched`, and the flags,
+checks, reviews and `tests` are those of the named tier. Before the hand-over the
+prediction still stands, so when your diff touches none of those paths, run the
+`tests` of the named tier as well.
+
 When you review: read the CI result of the commit (its GitHub checks), and run
 only the single test a finding needs.
 
@@ -764,7 +771,7 @@ Codex threads the runner serves (`iamhero codex on`) count in `spend.sessions` t
 Pi sessions in an allowed folder (`iamhero pi allow`) count in `spend.sessions` as well: when Pi settles, the hook reads the token counts from Pi's session file and sends numbers only. Models in the price list (Claude and the GPT models of Codex) are priced, others are in `unpriced_answers`. It needs version 6 of the Pi extension: `iamhero pi install`, then `/reload` in an open Pi session.
 
 `get_task` returns `tier` for a task of a project with a confirmed repo: the
-`effective` name(s) and whose value it is (`from`: owner, actual, predicted),
+`effective` name(s) and whose value it is (`from`: owner, actual, predicted, unmatched),
 `known` (false: do not rely on it, the diff is not read yet or not readable, or
 the name left the set), the flags `automerge`, `person_check`, `split`, the
 `predicted` guess, the owner's value, the `actual` set with `actual_state`, a
