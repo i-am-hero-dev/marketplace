@@ -148,7 +148,8 @@ happened as a `decision` comment, with the pull request, commit, run or comment
 that shows it. When a session of another model looked and answers "Agree", close it:
 `{"id":"Q2","no_longer_needed":true,"answer":"…","positions":[…]}`. It is no yes:
 what the question asked for stays forbidden. No other kind of the owner is closed
-like this.
+like this. When the owner asks such a question again (the new one has
+`asks_again`), only they close it.
 
 Never ask the owner to copy text that iamhero or an agent can read. What failed
 in a red check is in the description of its task and in `release_status`

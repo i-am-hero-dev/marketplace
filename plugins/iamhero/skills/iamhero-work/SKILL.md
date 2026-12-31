@@ -85,6 +85,8 @@ The loop, in short:
    nobody needs it: two models agree in writing, then `ask_owner` with its `id`,
    `no_longer_needed` true, `answer` (what happened) and `positions`. That is no
    yes of the owner: the step stays forbidden.
+   When the owner asks it again (`asks_again` on the new question), only they
+   close it.
    A proposal with several parts is several `ask_owner`
    questions, one per part, each with a short recommended answer; a
    clearly safe answer is decided, not asked.
