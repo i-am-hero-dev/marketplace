@@ -183,7 +183,7 @@ with their first errors (at most 40, `more_failures` counts the others), so you
 need no access to CI. For a task about it pass the commit to `create_task` as
 `failed_commit`: iamhero writes them into the description. Never ask the owner to copy a log.
 
-Search first with `search_tasks`. If `create_task` reports similar open work, nothing was written. Read the candidates with `get_task` and reuse existing work when it covers the request. For a distinct task, retry with all returned keys in `separate_from` and explain the difference in `separate_reason` (1–500 characters). The reason is saved in the description. If the matches change, check them again. A `duplicate_warning` means the lookup reached its candidate limit, timed out or failed and the task was created. Search manually and do not create it again. A retry naming matches always needs a successful lookup.
+Search first with `search_tasks`. If `create_task` reports similar open work, nothing was written. Read the candidates with `get_task` and reuse existing work when it covers the request. For a distinct task, retry with all returned keys in `separate_from` and explain the difference in `separate_reason` (1–500 characters). The reason is saved in the description. A refusal lists at most three matches and counts the others; the parent, the tasks in depends_on and a checked task are no match. If the matches change, check them again. A `duplicate_warning` means the lookup reached its candidate limit, timed out or failed and the task was created. Search manually and do not create it again. A retry naming matches always needs a successful lookup.
 
 Findings for later become their own tasks (`create_task`), not lines in a
 comment.
