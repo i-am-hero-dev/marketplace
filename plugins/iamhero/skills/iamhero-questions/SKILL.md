@@ -142,6 +142,14 @@ A question that is open already is answered by its id, never asked a second time
 The comment that agrees is written after the question. Without positions
 `answer` is what the owner said in the chat.
 
+An open question of kind `access` that is no longer needed (it has happened, or
+nobody needs it any more) does not have to wait for the owner. Write what
+happened as a `decision` comment, with the pull request, commit, run or comment
+that shows it. When a session of another model looked and answers "Agree", close it:
+`{"id":"Q2","no_longer_needed":true,"answer":"…","positions":[…]}`. It is no yes:
+what the question asked for stays forbidden. No other kind of the owner is closed
+like this.
+
 Never ask the owner to copy text that iamhero or an agent can read. What failed
 in a red check is in the description of its task and in `release_status`
 (`failing_tests`), also for a session without access to CI. When it is not there

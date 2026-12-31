@@ -81,6 +81,10 @@ The loop, in short:
    `exception` to a scenario and an `install` on the CI machine need both
    `positions`: two models that agree settle them and the task does not wait.
    Answer a question that is open already by its `id`.
+   One of kind `access` that is no longer needed, because it has happened or
+   nobody needs it: two models agree in writing, then `ask_owner` with its `id`,
+   `no_longer_needed` true, `answer` (what happened) and `positions`. That is no
+   yes of the owner: the step stays forbidden.
    A proposal with several parts is several `ask_owner`
    questions, one per part, each with a short recommended answer; a
    clearly safe answer is decided, not asked.
