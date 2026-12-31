@@ -418,6 +418,9 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
   characters, 2198 for an open session, so that iamhero's 1200 and the empty line
   between fit; a longer one is refused). An open session (`session_id`) gets the brief and the `review_id`
   from iamhero: send it no message. When that cannot be sent, no review starts.
+  For the measurement add `"measure_only": true`: the reviewer then does only
+  what the brief asks. It needs an ok that counts on the commit; without it a
+  brief comes on top of the whole review.
 - Give `start_review` the full commit id (`git rev-parse HEAD`): a shorter one is
   refused. Name full ids in `report_progress` too: a commit given by its first
   digits gets no automatic review.
@@ -439,7 +442,7 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
   A point that an earlier `back` named and that is still open gets
   `"unfixed": true`. An `ok` with a `blocker` or an `unfixed` `should` is
   refused: post a `back`. A `back` with nothing but nits is refused too: post
-  an `ok` with them as points. Name everything you find in the first round. In a review
+  an `ok` with them as points. In a review
   after a back, a new `should` or `nit` outside the last fix goes into
   `follow_ups` (same shape as `points`), not into a back: nits stay in the review and appear in `review_history` under `nits`. They never create or extend a task. iamhero collects
   the other follow-ups in one low task and returns its key as `follow_up_task`. A blocker, a
@@ -481,6 +484,22 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
   numbers) in `scenario_answers` [{id, passed, evidence}]: with an ok that
   counts the task can close without another report. Leave out one that needs a
   person, and `@prod` ones, which iamhero checks itself.
+  Find everything in the first round; a later one costs a day. If the change reacts to events or runs concurrently, build a table
+  before you judge: rows are the inputs (each event kind, tool call, retry and
+  timer), columns the orders (duplicate, late, missing, reordered, concurrent
+  with a verdict or a setting change, the remote side failing, a short id).
+  Mark each cell failing or "checked, holds" and put the table into `checked`.
+  Group the failing cells by root cause: one root cause is one finding with
+  every cell it breaks and one structural fix. After your list, look again for
+  what is NOT in it, until a pass finds nothing new, at most 4 passes, before
+  you post the one verdict. After a back judge the fix first and recheck only
+  the rows that it touched.
+  Grade by impact: a stall, extra cost, a wrong message or a missing test for
+  a real case is a `should`, wording and style a `nit`.
+  Give a blocker and a `should` a `scenario` (`@test`, Given, When, Then) when
+  a test can show it: iamhero adds it to the task that fixes the finding. When
+  a scenario of the task shows it already, give its `scenario_id`; when no test
+  can, say why in `no_test`.
   Read the comments of type `decision` first: a finding that two models agreed
   to move elsewhere (the later comment starts with "Agree") goes into
   `follow_ups` in any review, and `checked` names the decision. Lost data, a
@@ -491,6 +510,9 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
   Codex and Pi also pass their own `session_id` (Codex: `codex-` and
   `$CODEX_THREAD_ID`; Pi: `pi-` and the session id): without it the ok does not
   count for a release. Read the `note` of the answer: it says when it does not.
+- **Your task came back**: its new `@test` scenarios are the findings of the
+  review. Fix all of them in one round, each with its test. A point that still
+  has a `scenario` text is one the task did not get: write its test too.
 - `get_task` and `list_tasks` show `assignment` and `review_in_progress`: do
   not pick a task that waits for another session.
 - `list_verdicts {"project_key","since"}`: the review verdicts of a project
