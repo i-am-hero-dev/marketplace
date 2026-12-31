@@ -122,6 +122,10 @@ The loop, in short:
    Cancelling a task closes its open questions (`answered_with` moot, "Task
    cancelled: <reason>"), except one with `commits`. That is nobody's decision:
    if the task is opened again, ask anew what still matters.
+   A question that asks for the merge of an open pull request of the task has
+   `merge_pr` (`owner/repo#12`): the merge ends it. Such a question has no
+   `publish` and no `commits`, ask those as their own questions. `merge_pr`
+   `none`, for a question that only mentions a pull request, goes with both.
    A question can come back instead of reaching the owner (`get_task`:
    `returned` with `returned_reason`, also sent to your session): do what the
    reason says and go on with your recommendation. It is not the owner's answer.
