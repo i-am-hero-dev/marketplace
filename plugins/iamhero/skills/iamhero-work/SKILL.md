@@ -429,8 +429,8 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
   refused: post a `back`. A `back` with nothing but nits is refused too: post
   an `ok` with them as points. Name everything you find in the first round. In a review
   after a back, a new `should` or `nit` outside the last fix goes into
-  `follow_ups` (same shape as `points`), not into a back: iamhero collects
-  them in one low task and returns its key as `follow_up_task`. A blocker, a
+  `follow_ups` (same shape as `points`), not into a back: nits stay in the review and appear in `review_history` under `nits`. They never create or extend a task. iamhero collects
+  the other follow-ups in one low task and returns its key as `follow_up_task`. A blocker, a
   point still open and a fault of the fix stay points.
   A step that can only be done once the change is merged or deployed (a
   setting on production, a live check) is no point and no reason for a
@@ -455,7 +455,7 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
   refused. `"harm"` is `data_loss`, `security`, `broken_main` or
   `unreviewed_ship` (a merge or deploy without an ok). Only a `now` point, a
   point with a harm (any likelihood) and a "Regression:" send a task back;
-  iamhero files every other point as a follow-up next to an ok. From the
+  iamhero files every other point above a nit as a follow-up next to an ok. From the
   third back in a row on, only a harm or a regression does. A point
   still open follows the same rule. After
   a back start every point, also a carried one, with "Regression:" (the
