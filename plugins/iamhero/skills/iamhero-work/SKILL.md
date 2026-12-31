@@ -487,6 +487,10 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
   what; in Codex and Pi pass your own `session_id` to `create_task`.
 - `get_project` → `settings`: whether every hand-over is reviewed, auto-merge,
   required checks, default repo.
+- `get_project` → `pace`: is the project slowing down or repairing too much, this
+  week against the one before. Act on `repairs_over` and `taken_back_over`; with
+  `enough` false `repairs_over` says nothing (`taken_back_over` still counts), and
+  with a `problem` or `stale` there is no number for today: none of these is "fine".
 - Auto-merge needs green checks and an `ok` on exactly the head of the pull
   request, from another session and another model than the author's. A push after
   the `ok` needs a new review; a later `back` stops the merge.
