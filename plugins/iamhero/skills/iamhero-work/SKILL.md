@@ -388,10 +388,15 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
   `unassign_task`.
 - After a back a hosted reviewer reads only what the commits of the task changed
   since: name the task key in every commit message or the commit in your hand-over.
-- After four backs of a task on one day `start_review` is refused and names a
+- After four rounds of a task were sent back on one day (UTC) `start_review` is refused
+  and names a
   `decision` comment that iamhero wrote: another model answers it (`kind` `decision`),
   you record the outcome with `ask_owner` and both comments in `positions`, then
-  one more review can start.
+  one more review can start. A round is a hand-over (`report_progress`
+  `ready_for_review`, or a move to review): the backs at its work are one round,
+  also when its reviews start one after the other,
+  and a report before the first of them joins it. A fix that you push
+  and never hand over is a round of its own, so report your fixes.
   When the task is held on that comment, the answer has to be of the model that did
   not put the hold; when a person did, two models decide in a comment that names its id.
 - `start_review` refuses a commit that has its verdict. `"again": true` with a
