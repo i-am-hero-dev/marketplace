@@ -749,16 +749,20 @@ needed; when `tests` is missing, follow the project's own rules; with
 after the push; do not run it yourself unless the tier says so.
 
 The tier is a guess until your diff is read, which is after the hand-over. So
-before it compare the diff with the tiers of `get_project` (`task_tiers`: describe
-and paths). When it fits another tier too, run that tier's command as well, also
-when your own tier needs no tests.
+before it compare the diff with the tiers of `get_project` (`task_tiers`: describe,
+paths and `whole_diff`). A tier with `whole_diff: true` fits only when every changed
+file matches its paths, both names of a rename and deleted files included; one other
+file and the diff does not have it. When the diff fits another tier too, run that
+tier's command as well, also when your own tier needs no tests. The run prompt
+names only a part of a long list of paths, and says so: then read `get_project`.
 
 A tier with `paths` may name `unmatched`, another tier of the set. It applies
 only after the diff was read, to a task that was predicted to be that tier and
-whose diff hit no tier's paths: `tier.from` is then `unmatched`, and the flags,
+whose diff qualified for no tier by its paths (a partial match of a `whole_diff`
+tier does not count): `tier.from` is then `unmatched`, and the flags,
 checks, reviews and `tests` are those of the named tier. Before the hand-over the
-prediction still stands, so when your diff touches none of those paths, run the
-`tests` of the named tier as well.
+prediction still stands, so when no tier's paths fit your diff in that sense, run
+the `tests` of the named tier as well.
 
 When you review: read the CI result of the commit (its GitHub checks), and run
 only the single test a finding needs.
