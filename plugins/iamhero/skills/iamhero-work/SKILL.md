@@ -467,13 +467,14 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
   through pull requests, with no review at all is refused: `start_review` with the sha and
   answer it. Only work handed over with `no_code` needs none.
   A point that an earlier `back` named and that is still open gets
-  `"unfixed": true`. An `ok` with a `blocker` or an `unfixed` `should` is
-  refused: post a `back`. A `back` with nothing but nits is refused too: post
+  `"unfixed": true`. An `ok` with a `blocker` or, in the first review, an
+  `unfixed` `should` is refused: post a `back`. A `back` with nothing but nits is refused too: post
   an `ok` with them as points. In a review
   after a back, a new `should` or `nit` outside the last fix goes into
   `follow_ups` (same shape as `points`), not into a back: nits stay in the review and appear in `review_history` under `nits`. They never create or extend a task. iamhero collects
-  the other follow-ups in one low task and returns its key as `follow_up_task`. A blocker, a
-  point still open and a fault of the fix stay points.
+  the other follow-ups in one low task and returns its key as `follow_up_task`. A blocker
+  stays a point; a point still open and a fault of the fix are follow-ups too when they
+  are a `should`.
   A step that can only be done once the change is merged or deployed (a
   setting on production, a live check) is no point and no reason for a
   `back`, also when the Done or a scenario names it: name its tracking task
@@ -497,9 +498,10 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
   refused. `"harm"` is `data_loss`, `security`, `broken_main` or
   `unreviewed_ship` (a merge or deploy without an ok). Only a `now` point, a
   point with a harm (any likelihood) and a "Regression:" send a task back;
-  iamhero files every other point above a nit as a follow-up next to an ok. From the
-  third back in a row on, only a harm or a regression does. A point
-  still open follows the same rule. After
+  iamhero files every other point above a nit as a follow-up next to an ok. A point
+  still open follows the same rule.
+  A `should` is a fault of this change that a user or production meets on a path the change makes or touches: a wrong result, lost or duplicated data, a security hole, a broken main or a regression. It says in `reached` how somebody gets there and what they see; `review_task` refuses one without it. No `should`, but a follow-up or a line in `checked`: a crash or race that needs two failures at once, a missing test of a case that works, hardening against inputs nobody sends, a design that would be nicer, a gap outside the Done. Only the first review of a task sends it back for a `should`. From the second on (every earlier review with a verdict counts, an ok and a check too) only severity `blocker` does; give it to lost data, a security hole, a broken main, an unreviewed merge and a "Regression:". A `back` without a blocker is refused, so post `ok` with every `should` in `follow_ups`, the unfixed ones too. In a review of a follow-up task ("Review findings ...") put a new `should` into `follow_ups`: it stays in that review and makes no new task.
+  After
   a back start every point, also a carried one, with "Regression:" (the
   change loses what worked), "Unmet:" (the Done or a scenario is not met
   yet) or "New case:". A new case of an earlier finding may get
@@ -521,8 +523,8 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
   what is NOT in it, until a pass finds nothing new, at most 4 passes, before
   you post the one verdict. After a back judge the fix first and recheck only
   the rows that it touched.
-  Grade by impact: a stall, extra cost, a wrong message or a missing test for
-  a real case is a `should`, wording and style a `nit`.
+  Grade by impact: only a fault that a user or production reaches is a
+  `should`, wording and style are a `nit`.
   Give a blocker and a `should` a `scenario` (`@test`, Given, When, Then) when
   a test can show it: iamhero adds it to the task that fixes the finding. When
   a scenario of the task shows it already, give its `scenario_id`; when no test
