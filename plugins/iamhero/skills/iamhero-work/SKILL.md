@@ -349,6 +349,8 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
 - `work_in_flight {"project_key":"HERO"}`: tasks handed to a session that has
   not claimed them, and reviews in progress; `ended` says how assignments of the last 24
   hours ended. `expired` means nobody acted in time.
+- After an assignment ran out or was refused, the task cannot be handed out while its
+  message can still arrive. The refusal says until when: wait, do not work around it.
 - A task that was handed to you: never end your turn with it untouched. Claim it,
   or put your question on it with `ask_owner`, or say in a comment why you do not
   take it and `unassign_task` it. The Stop hook reminds you once. After 10
