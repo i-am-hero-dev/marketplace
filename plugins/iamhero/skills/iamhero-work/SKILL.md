@@ -735,10 +735,11 @@ The same refusal comes for a few seconds after any push to the default branch,
 while its tier file is read (`tier.push_not_read` of `get_task`): try again in a
 minute. An auto-merge that waits for it goes on by itself.
 
-An epic with a blocking finding of a QA round cannot move to `done`, for anyone
+An epic with a blocking finding of a QA round cannot move to `done`
 (409 "epic QA findings keep this task open", with each finding and its round).
 Finish or cancel the task of a defect (a parked one still blocks) and wait for the
-owner's answer about a gap. No flag passes it; do not retry until that changed.
+owner's answer about a gap. No flag of yours passes it, only a person can close
+over the findings, on the task page; do not retry until that changed.
 
 ### Tests before a hand-over
 
