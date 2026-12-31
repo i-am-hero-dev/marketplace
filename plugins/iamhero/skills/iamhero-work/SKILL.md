@@ -156,6 +156,8 @@ The loop, in short:
    pile up in review. With an open pull request that is refused: after the last
    merge iamhero closes the task, or comments what is missing. A conflict or a
    failed check brings it back to `in_progress`.
+   In a repo that is deployed it closes when the merge is on production: do not wait
+   for that, and do not close it by hand.
    Made a git worktree for the task, or for a review? Remove it when the work
    is handed over and pushed (`git worktree remove <path>`; it refuses when
    something is not committed: look, do not force; it does not check that you
@@ -196,6 +198,8 @@ owner and every live session that worked on the finished task, once: do not
 schedule a message for it yourself. If you get "Scheduled by iamhero for <KEY>"
 about a check task and take it, claim it first; another session may have got the
 same message.
+When it answers a @manual scenario of the finished task, add `"scenarios":["S2"]`
+to the link: only the scenarios named there no longer keep that task open.
 The check task reads the data and gives a verdict; a fault it finds becomes a
 bug task.
 

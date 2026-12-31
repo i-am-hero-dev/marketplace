@@ -133,6 +133,10 @@ the `kind` and both `positions`. When they agree it is stored answered and the
 task goes on; the owner is asked only when they do not. An agreement gives you
 no right that a check refused.
 
+When you ask for the merge of an open pull request of the task, name it in
+`merge_pr` (`acme/app#12`): the merge then ends the question, whoever makes it.
+When the question only mentions one, send `"merge_pr":"none"`.
+
 A question that is open already is answered by its id, never asked a second time:
 `{"id":"Q2","answer":"…","positions":[…]}`, for an older one with its `kind` too.
 The comment that agrees is written after the question. Without positions
