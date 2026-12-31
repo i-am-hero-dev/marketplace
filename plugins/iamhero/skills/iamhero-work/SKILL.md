@@ -570,7 +570,8 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
   `session`, to read its calls. 20 in one answer (`limit` up to 100): while it has `next_before`, call
   again with that as `before` and the same `since`. With `run_id` you get the
   calls of one run in order, 150 at a time: while it has `more_calls`, call again
-  with `skip_calls` = how many you have read. `incomplete` is not about pages: a
+  with `skip_calls` = how many you have read. `replaced` on the first run of a session
+  says why a new one took over from it; a session that failed says why in its errors. `incomplete` is not about pages: a
   part of the session is not stored. Any key with `tasks:read` may list the
   runs, but not a run itself and not a key with an area limit; the calls of a
   run only the person whose computer hosted it.
