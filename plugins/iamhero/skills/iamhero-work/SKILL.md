@@ -279,6 +279,15 @@ reached through the hub, never through the database:
   that lists the candidates, and nothing is sent. A session that has
   ended is refused the same way: the error names the open sessions with
   the same folder or name on that machine; send it to one of them.
+- **The orchestrator**: `list_sessions {"project_key":"HERO"}` shows the
+  project's hosted orchestrator with `orchestrator: true`. Write to it by that
+  `session_id`, or with `to {"query":"orchestrator"}` and `task_key` or
+  `project_key`. The message wakes it: a run starts now, or its next turn reads
+  it. Only the person it runs for may write, and only while it is on; during a
+  pause the message waits. At most about 2000 bytes: details go on the task.
+  Refused while it has as many unread messages as about three runs carry.
+  `get_session_message` stays `queued` for it. It may not be able to answer you
+  by message: ask for a comment on the task.
 - **Dispatch**: `dispatch_to_sessions` queues a plain-language instruction
   and returns a dispatch ID. Use `dispatch_status {dispatch_id}` to see the
   terminal result and the messages actually queued.
@@ -324,9 +333,8 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
   `request_work {"session_id":"<your id>","slots":1}` and end your turn. It wakes
   the project's orchestrator; the assignment, or "nothing for you now" with the
   reason, comes to your session as a message. Do not ask again within 10
-  minutes. Never look for an orchestrator session, and never ask a session you
-  found by its id or title for work: whoever wrote to you before is not the
-  orchestrator. When the call is refused, read why: take a task yourself (step 1
+  minutes. Do not ask for work by message, and never ask a session you
+  found by its title for work. When the call is refused, read why: take a task yourself (step 1
   of the loop) only when it says that no orchestrator gives you work.
 - `work_in_flight {"project_key":"HERO"}`: tasks handed to a session that has
   not claimed them, and reviews in progress. `expired` means nobody acted in time.
