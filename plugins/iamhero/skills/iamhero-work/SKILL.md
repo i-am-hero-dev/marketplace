@@ -574,6 +574,7 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
   to move elsewhere (the later comment starts with "Agree") goes into
   `follow_ups` in any review, and `checked` names the decision. Lost data, a
   security hole and a broken main stay points.
+  At most 3 findings that send nothing back: iamhero keeps every `blocker` and every point that sends the task back, and at most 3 others of a review, counted over `points` and `follow_ups` together (a follow-up that is no blocker is always counted). It keeps those with a harm or a "Regression:" first, then the likely `now`, then by severity, among equals your order, so list the most important first. The summary says how many were left out, and those bring no scenario and no follow-up. The policy is `REVIEW.md` of iamhero.
   A task you split off yourself goes under the parent of the task it came from,
   never under that task: an open subtask keeps it from done.
   An ok on the commit of the last `back` puts the task in review again.
