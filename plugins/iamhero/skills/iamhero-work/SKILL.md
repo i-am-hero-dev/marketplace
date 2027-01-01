@@ -287,6 +287,9 @@ reached through the hub, never through the database:
   `add_repo` with `not_deployed: true` proposes that nothing of a repo goes to
   production (a library); it is refused for a repo that a release names, and
   closing does not read the flag yet.
+- **The key counts too**: a folder or a held task is not enough, the key of
+  the receiving session has to read the project. "is not known to reach" is
+  about that key, so adding a folder does not help; use another session.
 - **Pick the right one**: take the id from a fresh `list_sessions`, never
   from memory or an earlier summary. The state (`active`, `idle`,
   `paused`) does not tell whether a session still answers: a Codex session
@@ -664,6 +667,8 @@ look for a way around it: the work belongs to another key (guide topic "roles").
   `orchestrator_settings {"project_key":"HERO"}` and `update_orchestrator` set
   on, paused, goal, live executors, heartbeat and what each open session is for.
   The heartbeat is 1 to 1440 minutes.
+  A session with `use` `none` and `excluded` was set to not used; without
+  `excluded` it is not chosen yet.
   `update_orchestrator` needs your own `session_id`.
   While the orchestrator is on, a session that its person opens in a terminal in
   the project's folder gets its use by itself, once: Claude gets tasks; Codex only
