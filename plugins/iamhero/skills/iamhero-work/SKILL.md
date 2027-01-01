@@ -821,8 +821,9 @@ checks, reviews and `tests` are those of the named tier. Before the hand-over th
 prediction still stands, so when no tier's paths fit your diff in that sense, run
 the `tests` of the named tier as well.
 
-When you review: read the CI result of the commit (its GitHub checks), and run
-only the single test a finding needs.
+When you review: the CI result of the commit is the entry in `ci` of `get_task`
+whose `commit` is that one; no entry is not a pass, say then that there is no
+result. Run only the single test a finding needs.
 
 `retry_session {"task_key"}` continues a hosted session that lost its agent (the
 run says "needs you: Retry"). It is for the owner's own token only; a run token
