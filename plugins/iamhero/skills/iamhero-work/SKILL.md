@@ -435,15 +435,11 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
   `unassign_task`.
 - After a back a hosted reviewer reads only what the commits of the task changed
   since: name the task key in every commit message or the commit in your hand-over.
-- After four rounds of a task were sent back on one day (UTC) `start_review` is refused
-  and names a
+- After reviews sent a task back four times in 24 hours, on any commits and by any
+  reviewers, `start_review` is refused and names a
   `decision` comment that iamhero wrote: another model answers it (`kind` `decision`),
   you record the outcome with `ask_owner` and both comments in `positions`, then
-  one more review can start. A round is a hand-over (`report_progress`
-  `ready_for_review`, or a move to review): the backs at its work are one round,
-  also when its reviews start one after the other,
-  and a report before the first of them joins it. A fix that you push
-  and never hand over is a round of its own, so report your fixes.
+  one more review can start. The next back on other work needs another decision.
   When the task is held on that comment, the answer has to be of the model that did
   not put the hold; when a person did, two models decide in a comment that names its id.
 - `start_review` refuses a commit that has its verdict. `"again": true` with a
@@ -584,13 +580,12 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
   reviewed; do not review it again.
 - Status `hold`: the task waits for what `hold` says (an answer, a deploy, a
   task), and goes back to `hold.back_to` by itself. By hand: `update_task` with
-  `status` `hold` and `reason` (`hold_kind`: `deploy`, `prod_window`, `task`,
-  `other`). You may claim such a task; if you know a way around, say it in one
+  `status` `hold`, `reason` and `hold_kind`, always: `deploy`, `prod_window`,
+  `task`, `decision` or `other`. You may claim such a task; if you know a way around, say it in one
   line: `lift_hold`.
   When you wait for an answer, use `hold_kind` `decision` with the id of your
-  decision comment, or of the question, in `hold_ref`: it ends with the answer. A plain
-  hold without `hold_until` that you put while one of them is open does so too:
-  give it a date when it waits for something else.
+  decision comment, or of the question, in `hold_ref`: it ends with the answer. The
+  reason is never read, and no other kind ends with an answer.
 - **What is stuck:** `list_tasks {"project_key":"HERO","status":"review"}`, then
   `"status":"hold"`, gives each task `standing`: the last `verdict` (ok, back,
   none) with `verdict_at` and its `sha`, `unreviewed` (handed over again since),
