@@ -574,6 +574,12 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
   what; in Codex and Pi pass your own `session_id` to `create_task`.
 - `get_project` → `settings`: whether every hand-over is reviewed, auto-merge,
   required checks, default repo.
+- `get_project` → `focus` (only when the owner set one): `task_key` and `closed`.
+  Take, hand out and start only that task and the tasks under it. Reviews, merges
+  after an ok, deploys, the fix of work already handed over and what you already
+  hold go on. With `closed` true nothing is in focus until the owner lifts it or
+  the task is reopened, which brings its tree back; with `problem` it was not
+  read, which does not mean there is none. No tool sets it.
 - `get_project` → `pace`: is the project slowing down or repairing too much, this
   week against the one before. Act on `repairs_over` and `taken_back_over`; with
   `enough` false `repairs_over` says nothing (`taken_back_over` still counts), and
