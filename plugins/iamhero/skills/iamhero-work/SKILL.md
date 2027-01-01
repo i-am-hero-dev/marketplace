@@ -607,6 +607,9 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
   runs, but not a run itself and not a key with an area limit; the calls of a
   run only the person whose computer hosted it.
 
+- A red or cancelled build of a head with an ok: only a key of the role Project manager asks
+  for it again, `rebuild_pr {"task_key":"HERO-12","sha":"<full sha>"}`, at most 2 per head
+  together with the owner's button. Everybody else starts no build.
 - **Approvals of a commit** are in `marks` of
   `release_candidate {"project_key":"HERO"}`. `counts` says of each approval
   whether it lets its commit ship, `note` why. One that a person gave stands
