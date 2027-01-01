@@ -780,6 +780,9 @@ needed; when `tests` is missing, follow the project's own rules; with
 `tests_and_project_rules: true` do both. The full suite is the project's CI,
 after the push; do not run it yourself unless the tier says so.
 
+Run it once per hand-over, with no other test run before it. While you work, a
+test of one package chosen by name is fine.
+
 The tier is a guess until your diff is read, which is after the hand-over. So
 before it compare the diff with the tiers of `get_project` (`task_tiers`: describe,
 paths and `whole_diff`). A tier with `whole_diff: true` fits only when every changed
