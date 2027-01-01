@@ -457,6 +457,11 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
   `back` with `points`; then states, races, tests and what is out of scope, an
   empty list for none. Judge `text_review.text` of `get_task`: the task may have
   been edited since you were asked.
+- **A hosted review, reading or decision answer** may open with `get_task`
+  (with comments) and `review_history` any task of the project of its own task:
+  read the parent and the tasks the text names before you say that something
+  cannot be checked. It writes only on the tasks it was started for; another
+  project is refused.
 - **You are handed the text of a task** (`step` `settle_text`: "is its text, not the
   work"): do not claim the task. Settle the points of its newest "Spec review" with
   `update_task`, in the description or the scenarios, all changes together; a choice
