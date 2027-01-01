@@ -148,6 +148,7 @@ The loop, in short:
    then report; work without code says `no_code: true`. A done task is opened
    again by a person first, or its new work gets a task of its own.
    Name commits by their full id; a report with `no_code` names none.
+     A hand-over with a short id that iamhero cannot tell apart is refused.
    When other tasks have all of the work, also say which:
    `"covered_by":[{"task_key":"DEMO-2","what":"the import","evidence":"commit <full id>"}]`,
    one entry per part. A done task needs `evidence`, an open one does not.
