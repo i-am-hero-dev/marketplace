@@ -582,7 +582,10 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
   after an ok, deploys, the fix of work already handed over and what you already
   hold go on. With `closed` true nothing is in focus until the owner lifts it or
   the task is reopened, which brings its tree back; with `problem` it was not
-  read, which does not mean there is none. No tool sets it.
+  read, which does not mean there is none. No tool sets it. The hosted
+  orchestrator run is refused `assign_task`, `start_run` and `unassign_task`
+  outside it; by `assign_task` or `start_run` only a back that no session got, and
+  approved work that none had since its ok, still goes out.
 - `get_project` → `pace`: is the project slowing down or repairing too much, this
   week against the one before. Act on `repairs_over` and `taken_back_over`; with
   `enough` false `repairs_over` says nothing (`taken_back_over` still counts), and
