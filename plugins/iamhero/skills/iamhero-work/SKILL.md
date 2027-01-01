@@ -180,7 +180,9 @@ The loop, in short:
    `run_prod_checks` queues the task’s machine checks and returns `run_id`.
    After the worker finishes, `get_task` shows each scenario’s
    `machine_check` with the matching `run_id`.
-
+   A hand-over with no commit (research, a measurement) is reviewed too: another
+   model starts it with `start_review` without `sha`, and its clean ok closes the
+   task. Put the links and the numbers in the report: the reviewer checks them.
 6. **Before saying "done"**: `get_task` again. A reviewer may have moved it
    back to todo with a `review: back` comment; fix those points first.
 
