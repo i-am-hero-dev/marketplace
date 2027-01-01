@@ -295,8 +295,8 @@ reached through the hub, never through the database:
   session belongs to the project, propose its folder with `add_directory`
   (or its repo with `add_repo`); the owner confirms it.
   `add_repo` with `not_deployed: true` proposes that nothing of a repo goes to
-  production (a library); it is refused for a repo that a release names, and
-  closing does not read the flag yet.
+  production (a library); it is refused for a repo that a release names. Until
+  the owner confirms it, a merged task of that repo waits for a deploy marker.
 - **The key counts too**: a folder or a held task is not enough, the key of
   the receiving session has to read the project. "is not known to reach" is
   about that key, so adding a folder does not help; use another session.
