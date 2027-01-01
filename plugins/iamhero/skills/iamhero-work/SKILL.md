@@ -282,6 +282,9 @@ reached through the hub, never through the database:
   reword the message or drop `from_session_id` to get around it. If the
   session belongs to the project, propose its folder with `add_directory`
   (or its repo with `add_repo`); the owner confirms it.
+  `add_repo` with `not_deployed: true` proposes that nothing of a repo goes to
+  production (a library); it is refused for a repo that a release names, and
+  closing does not read the flag yet.
 - **Pick the right one**: take the id from a fresh `list_sessions`, never
   from memory or an earlier summary. The state (`active`, `idle`,
   `paused`) does not tell whether a session still answers: a Codex session
