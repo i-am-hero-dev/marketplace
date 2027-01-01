@@ -151,8 +151,9 @@ The loop, in short:
    When other tasks have all of the work, also say which:
    `"covered_by":[{"task_key":"DEMO-2","what":"the import","evidence":"commit <full id>"}]`,
    one entry per part. A done task needs `evidence`, an open one does not.
-   Every hand-over fills `pre_reads`: one entry per read of the work by another
-   model before it, or `[]` when there was none, such as
+   Every hand-over fills `pre_reads`. `[]` is the normal case: you need no read
+   of another model before it, the review is the check. A read that was done
+   anyway is one entry, such as
    `"pre_reads":[{"model":"Claude Sonnet","cost_usd":0.67,"findings":{"blocker":1,"should":2,"nit":0},"fixed":3,"classes":["lost update"]}]`.
    `fixed` counts what you fixed before the hand-over. Leave `cost_usd` out
    when you do not know it: never guess. A read that found
