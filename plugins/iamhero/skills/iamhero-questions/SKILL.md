@@ -118,6 +118,12 @@ The owner is asked only when two models cannot agree.
 4. **They disagree after one round each:** ask the owner, with both comments in
    `positions` (step 6).
 
+**A gap of epic QA** (a `decision` comment by `epic QA walk`): you
+only answer it. Write a `decision` comment that names the comment's id, starting with
+"Agree" only when you take exactly its proposal and the choice is not one of "Only the
+owner" or the direction of the product. Do not call `ask_owner` with it: iamhero records
+the question itself and refuses the call.
+
 A step from "Only the owner" needs their permission also when the models agree.
 Ask for it with `owner_hands`, which says what only the owner can give: a
 secret, an account, money, access. Never a shell command or

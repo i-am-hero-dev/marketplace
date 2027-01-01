@@ -132,6 +132,9 @@ The loop, in short:
    A question can come back instead of reaching the owner (`get_task`:
    `returned` with `returned_reason`, also sent to your session): do what the
    reason says and go on with your recommendation. It is not the owner's answer.
+   A gap of epic QA (a `decision` comment by `epic QA walk`) you only
+   answer, with a `decision` comment that names its id; iamhero records the question, so
+   no `ask_owner`. "Agree" only for exactly its proposal, never for a choice of the owner.
 5. **Hand over**: `report_progress` with `state: ready_for_review` and one
    answer per acceptance scenario with real evidence (test or command
    output), then `release_task`. While you hold a task you may add a
