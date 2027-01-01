@@ -453,6 +453,8 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
   characters, 2198 for an open session, so that iamhero's 1200 and the empty line
   between fit; a longer one is refused). An open session (`session_id`) gets the brief and the `review_id`
   from iamhero: send it no message. When that cannot be sent, no review starts.
+  Its ok merges a sent-back commit only when the session that sent it back or a
+  person gives it; else push a new commit (an empty one will do).
   For the measurement add `"measure_only": true`: the reviewer then does only
   what the brief asks. It needs an ok that counts on the commit; without it a
   brief comes on top of the whole review.
