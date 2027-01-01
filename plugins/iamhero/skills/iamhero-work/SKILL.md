@@ -395,7 +395,11 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
   name the critical task: do that step first. A step to start or a back that no
   free session could take refuses nothing, and one it could refuses `assign_task`
   only for the session kept for it. A fourth open `critical` task of a
-  project is refused with the three.
+  project is refused with the three. A critical task with its ok whose only
+  missing step is a merge that cannot be made yet (checks run, a review is
+  waited for, a conflict; for 2 hours after the last look) refuses nothing. A
+  closing that does refuse never refuses the other tasks that list its open
+  pull request; every other open critical step holds them all the same.
 - `assign_task {"task_key","session_id","from_session_id","text"}` records the
   assignment and sends the message in one call; refused, with the holder's
   name and nothing sent, while the task is assigned or claimed.
