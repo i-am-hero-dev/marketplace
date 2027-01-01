@@ -47,7 +47,7 @@ The loop, in short:
    - It works through branches (it says so, or `.iamhero/pull-requests.yaml`
      has `required: true`): a worktree and the branch `hero/<KEY>` from the
      newest default branch before the first edit.
-     First take a fresh main: `git fetch -q && git merge origin/main` in the worktree of the task, resolve conflicts, then run the tests on that state. Never push a branch that lacks the newest main (owner, 31 Dec).
+     Take a fresh main twice. First, when you take the task or take it back after a `back`, a red check or a conflict: `git fetch -q && git merge origin/main` in its worktree, before the first edit, and resolve conflicts then. Second, right before the push: fetch and merge again. Run the tier's tests once per hand-over, after that last merge. When it says "Already up to date", or brought no change under the packages your diff touches, the run you made on this code stands; do not run it again. While you work, run only the one test you are writing (`go test -run`). Never push a branch that lacks the newest main (owner, 31 Dec).
      When the work is ready, push
      the branch and call `open_pr {"task_key","repo"}` while you hold the
      claim. Do not open it by hand: iamhero merges only its own, after an `ok`
