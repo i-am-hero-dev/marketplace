@@ -220,6 +220,9 @@ owner and every live session that worked on the finished task, once: do not
 schedule a message for it yourself. If you get "Scheduled by iamhero for <KEY>"
 about a check task and take it, claim it first; another session may have got the
 same message.
+A message you schedule goes to the session id you give and to no other. If that
+session is gone, its text becomes a comment on the task, and a task in progress
+that nobody has claimed goes back to todo.
 When it answers a @manual scenario of the finished task, add `"scenarios":["S2"]`
 to the link: only the scenarios named there no longer keep that task open.
 The check task reads the data and gives a verdict; a fault it finds becomes a
