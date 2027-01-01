@@ -123,7 +123,9 @@ The loop, in short:
    cancelled: <reason>"), except one with `commits`. That is nobody's decision:
    if the task is opened again, ask anew what still matters.
    A question that asks for the merge of an open pull request of the task has
-   `merge_pr` (`owner/repo#12`): the merge ends it. Such a question has no
+   `merge_pr` (`owner/repo#12`): the merge ends it. It is refused until an ok
+   stands on the head and its build is green; iamhero starts the build after the ok, also under a
+   hold: do not put its label on yourself unless the task says a person has to. Such a question has no
    `publish` and no `commits`, ask those as their own questions. `merge_pr`
    `none`, for a question that only mentions a pull request, goes with both.
    A question can come back instead of reaching the owner (`get_task`:
