@@ -302,8 +302,9 @@ reached through the hub, never through the database:
   `add_repo` with `not_deployed: true` proposes that nothing of a repo goes to
   production (a library); it is refused for a repo that a release names. Until
   the owner confirms it, a merged task of that repo waits for a deploy marker.
-- **The key counts too**: a folder or a held task is not enough, the key of
-  the receiving session has to read the project. "is not known to reach" is
+- **The key counts too**: a folder or a held task is not enough, the keys of
+  the receiving and of the sending session have to read the project, and in a
+  room the key of each session that joins, writes or is mentioned. "is not known to reach" is
   about that key, so adding a folder does not help; use another session.
 - **Pick the right one**: take the id from a fresh `list_sessions`, never
   from memory or an earlier summary. The state (`active`, `idle`,
