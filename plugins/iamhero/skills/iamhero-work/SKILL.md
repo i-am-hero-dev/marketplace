@@ -421,6 +421,8 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
   says what to look at beside the usual, such as a measurement on production.
   With `"kind":"decision","comment_id":"<id>"` in place of `sha` it answers that
   decision comment, when Claude wrote it.
+  A decision comment of the project manager's key gets no such round and no task waits
+  for it: what the owner said is recorded with `ask_owner` and `answer`.
 - Work that Codex did, or did a part of, is reviewed by Claude: the reviewer `Claude`
   and no `session_id` starts a hosted Claude session in the same way, on Sonnet or
   Fable, one that did none of the work. On other work that name means a sub-agent of yours.
