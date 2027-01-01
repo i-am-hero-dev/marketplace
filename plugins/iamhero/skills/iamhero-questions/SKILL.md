@@ -19,7 +19,13 @@ step belongs to the owner when it:
 - deletes real data or overwrites it so that the old values are lost, or
   cannot be undone in another way (adding a mark you can remove is fine);
 - is seen by people outside the project: a release, a public page, a message;
-- needs access you were not given, or changes what anyone is allowed to do;
+- needs access you were not given, or changes what anyone is allowed to do.
+  One exception: whether agents may be allowed to read more, without writing,
+  inside their own project. Two different models that agree settle that, never
+  one alone, and it gives no token or session a right. A step that a check has
+  already refused, what a person may do, any write, a question about both
+  reading and writing, anything outside the project (another project, tenant or
+  outside service), secrets and accounts stay the owner's, also in doubt;
 - is something the project's rules file or CLAUDE.md says to ask first.
 
 Being technically able to do it is not permission. What the owner told
@@ -138,6 +144,11 @@ kinds `permission` (a step within the project), `exception` (to a scenario) and
 the `kind` and both `positions`. When they agree it is stored answered and the
 task goes on; the owner is asked only when they do not. An agreement gives you
 no right that a check refused.
+
+The one exception about rights in "Only the owner" is `permission`, for example
+whether a hosted review may read the sibling tasks of its project. What two
+models settle is the rule of the product, which a task then builds. Everything
+else about rights is `access`, `secret` or `account`; in doubt, take `access`.
 
 When you ask for the merge of an open pull request of the task, name it in
 `merge_pr` (`acme/app#12`): the merge then ends the question, whoever makes it.

@@ -86,6 +86,10 @@ The loop, in short:
    `public` or `access` go to the owner. A `permission` within the project, an
    `exception` to a scenario and an `install` on the CI machine need both
    `positions`: two models that agree settle them and the task does not wait.
+   Of the questions about rights, only "may agents read more, without writing,
+   inside their own project?" is `permission`. A write, anything outside the
+   project, secrets, accounts and a step a check has refused stay with the owner;
+   in doubt it is `access`.
    Answer a question that is open already by its `id`.
    One of kind `access` that is no longer needed, because it has happened or
    nobody needs it: two models agree in writing, then `ask_owner` with its `id`,
