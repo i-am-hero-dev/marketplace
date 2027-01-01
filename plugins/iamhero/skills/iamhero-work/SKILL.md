@@ -26,6 +26,9 @@ The loop, in short:
 2. **Read**: `get_task {"task_key":"HERO-12","view":"brief"}`: the task, the
    points of its newest review, the last decision per topic and the spec review.
    `left_out` says what else there is: `"comments":true` without `view` gives it.
+   `possible_duplicate` names an older task that this one may repeat: read it
+   first, and if it covers this one, say so on the task before any work. It is
+   a hint: do not cancel or merge a task because of it alone.
    After a `back` those points are the scope: name the ones you fix in your
    first progress comment; anything new is a follow-up task.
    A findings collector that got findings after its last ok does not close: read them, then push a commit, or `start_review` on the same one with `again`, a reason and a brief.
