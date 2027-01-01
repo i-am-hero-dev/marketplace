@@ -524,8 +524,10 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
   `"unfixed": true`. An `ok` with a `blocker` or, in the first review, an
   `unfixed` `should` is refused: post a `back`. Nits are not reported (below). In a review
   after a back, a new `should` outside the last fix goes into
-  `follow_ups` (same shape as `points`), not into a back. iamhero collects
-  the follow-ups in one low task and returns its key as `follow_up_task`. A blocker
+  `follow_ups` (same shape as `points`), not into a back. iamhero files only a
+  follow-up that is a `blocker`, has a harm or a "Regression:", or is likely
+  `now`, into one low task (`follow_up_task`); the
+  rest stays in the verdict. A blocker
   stays a point; a point still open and a fault of the fix are follow-ups too when they
   are a `should`.
   A step that can only be done once the change is merged or deployed (a
