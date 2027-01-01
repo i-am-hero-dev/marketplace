@@ -614,7 +614,8 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
 
 - A red or cancelled build of a head with an ok: only a key of the role Project manager asks
   for it again, `rebuild_pr {"task_key":"HERO-12","sha":"<full sha>"}`, at most 2 per head
-  together with the owner's button. Everybody else starts no build.
+  together with the owner's button. Everybody else starts no build. No line in the history is no
+  answer: look at the pull request on GitHub before you say that it did not start.
 - **Approvals of a commit** are in `marks` of
   `release_candidate {"project_key":"HERO"}`. `counts` says of each approval
   whether it lets its commit ship, `note` why. One that a person gave stands
