@@ -28,6 +28,7 @@ The loop, in short:
    `left_out` says what else there is: `"comments":true` without `view` gives it.
    After a `back` those points are the scope: name the ones you fix in your
    first progress comment; anything new is a follow-up task.
+   A findings collector that got findings after its last ok does not close: read them, then push a commit, or `start_review` on the same one with `again`, a reason and a brief.
    Other open tasks of its epic own their work: do not change it, open one only
    if you touch its area, and name those in your first progress comment.
 3. **Claim** before the first edit: `claim_task`. The task moves to
