@@ -485,11 +485,10 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
   answer it. Only work handed over with `no_code` needs none.
   A point that an earlier `back` named and that is still open gets
   `"unfixed": true`. An `ok` with a `blocker` or, in the first review, an
-  `unfixed` `should` is refused: post a `back`. A `back` with nothing but nits is refused too: post
-  an `ok` with them as points. In a review
-  after a back, a new `should` or `nit` outside the last fix goes into
-  `follow_ups` (same shape as `points`), not into a back: nits stay in the review and appear in `review_history` under `nits`. They never create or extend a task. iamhero collects
-  the other follow-ups in one low task and returns its key as `follow_up_task`. A blocker
+  `unfixed` `should` is refused: post a `back`. Nits are not reported (below). In a review
+  after a back, a new `should` outside the last fix goes into
+  `follow_ups` (same shape as `points`), not into a back. iamhero collects
+  the follow-ups in one low task and returns its key as `follow_up_task`. A blocker
   stays a point; a point still open and a fault of the fix are follow-ups too when they
   are a `should`.
   A step that can only be done once the change is merged or deployed (a
@@ -513,16 +512,16 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
   their decisions: at most a follow-up, without `harm`. When the change causes a fault in
   another file, `where` names the file of the change; a hosted `back` that
   names only other files is refused as "outside the change of this task".
-  Every point, a nit too, has `"likelihood"`: `now` (production hits it
+  Every point has `"likelihood"`: `now` (production hits it
   today, or a test or log shows it), `sometimes` (a real but uncommon
   condition: a retry, a restart, a slow remote) or `theoretical` (an order
   nobody has seen), with the steps in its text; without it the verdict is
   refused. `"harm"` is `data_loss`, `security`, `broken_main` or
   `unreviewed_ship` (a merge or deploy without an ok). Only a `now` point, a
   point with a harm (any likelihood) and a "Regression:" send a task back;
-  iamhero files every other point above a nit as a follow-up next to an ok. A point
+  iamhero files every other point as a follow-up next to an ok. A point
   still open follows the same rule.
-  A `should` is a fault of this change that a user or production meets on a path the change makes or touches: a wrong result, lost or duplicated data, a security hole, a broken main or a regression. It says in `reached` how somebody gets there and what they see; `review_task` refuses one without it. No `should`, but a follow-up or a line in `checked`: a crash or race that needs two failures at once, a missing test of a case that works, hardening against inputs nobody sends, a design that would be nicer, a gap outside the Done. Only the first review of a task sends it back for a `should`. From the second on (every earlier review with a verdict counts, an ok and a check too) only severity `blocker` does; give it to lost data, a security hole, a broken main, an unreviewed merge and a "Regression:", at any likelihood, as points and never in `follow_ups`. A `back` without a blocker is refused, so post `ok` with every `should` in `follow_ups`, the unfixed ones too. In a review of a task that iamhero made to collect review findings (`get_task`: `collects_findings` true; a title or a `system` creator alone does not make one) where a finding goes is as in any task: in the first review a `should` that is likely `now`, and one with a harm or a "Regression:", is a point of a `back`. Only `follow_ups` differ there: they stay in that review and make no new task, so put the steps that reproduce each into its `what`, within 500 characters.
+  A `should` is a fault of this change that a user or production meets on a path the change makes or touches: a wrong result, lost or duplicated data, a security hole, a broken main or a regression. It says in `reached` how somebody gets there and what they see; `review_task` refuses one without it. No `should`, and reported nowhere: a crash or race that needs two failures at once, a missing test of a case that works, hardening against inputs nobody sends, a design that would be nicer, a gap outside the Done. Only the first review of a task sends it back for a `should`. From the second on (every earlier review with a verdict counts, an ok and a check too) only severity `blocker` does; give it to lost data, a security hole, a broken main, an unreviewed merge and a "Regression:", at any likelihood, as points and never in `follow_ups`. A `back` without a blocker is refused, so post `ok` with every `should` in `follow_ups`, the unfixed ones too. In a review of a task that iamhero made to collect review findings (`get_task`: `collects_findings` true; a title or a `system` creator alone does not make one) where a finding goes is as in any task: in the first review a `should` that is likely `now`, and one with a harm or a "Regression:", is a point of a `back`. Only `follow_ups` differ there: they stay in that review and make no new task, so put the steps that reproduce each into its `what`, within 500 characters.
   After
   a back start every point, also a carried one, with "Regression:" (the
   change loses what worked), "Unmet:" (the Done or a scenario is not met
@@ -546,7 +545,14 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
   you post the one verdict. After a back judge the fix first and recheck only
   the rows that it touched.
   Grade by impact: only a fault that a user or production reaches is a
-  `should`, wording and style are a `nit`.
+  `should`. **Report only what is likely and matters:** no nit (wording,
+  style, naming) and no `theoretical` finding unless it has a `harm` or is a
+  "Regression:", in `points`, `follow_ups` or `checked`; `review_task`
+  refuses them. Before you report a finding, check that it still exists at
+  the commit you read, that you can say who meets it and what it costs, and
+  set `covered_by` when an open task has it. A task that collects findings is
+  never split into a task per finding, and a review of its text creates no
+  task: it drops points.
   Give a blocker and a `should` a `scenario` (`@test`, Given, When, Then) when
   a test can show it: iamhero adds it to the task that fixes the finding. When
   a scenario of the task shows it already, give its `scenario_id`; when no test
