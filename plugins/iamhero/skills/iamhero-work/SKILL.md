@@ -190,6 +190,9 @@ The loop, in short:
 6. **Before saying "done"**: `get_task` again. A reviewer may have moved it
    back to todo with a `review: back` comment; fix those points first.
 
+- `qa_holds` in `release_candidate` or `release_status`: production failed a
+  check. Only a commit with the merged fix of `cause_task` ships. Do that fix;
+  no agent clears such a hold.
 A red check of the default branch: `release_status` names its `failing_tests`
 with their first errors (at most 40, `more_failures` counts the others), so you
 need no access to CI. For a task about it pass the commit to `create_task` as
