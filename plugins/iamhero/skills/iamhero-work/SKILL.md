@@ -36,6 +36,8 @@ The loop, in short:
    if you touch its area, and name those in your first progress comment.
 3. **Claim** before the first edit: `claim_task`. The task moves to
    in_progress. The plugin's hook keeps the claim alive while you work.
+   Its result and that of `release_task` begin with `claim_id`, which names that
+   one claim; you pass it nowhere.
    Closing the session releases its claims: in a session that was closed and
    resumed, claim again before you go on.
    (A Codex or Pi claim taken shortly before the closing waits for its lease.)
