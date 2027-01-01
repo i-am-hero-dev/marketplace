@@ -408,6 +408,8 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
   any assignment: claim it, or `unassign_task` with why.
 - **A task handed to you**: `claim_task` ends the assignment. If you will not
   take it, call `unassign_task` with your own session id and answer why.
+  Give `message_id` too, the `hero-msg:` id of that message: then a repeated
+  call never ends a newer assignment.
 - `start_review {"task_key","sha","reviewer"}` before a reviewer starts; a
   second one is refused with the reviewer's name. It returns a `review_id`:
   give it to the reviewer. `end_review` with it drops the review without a verdict.
