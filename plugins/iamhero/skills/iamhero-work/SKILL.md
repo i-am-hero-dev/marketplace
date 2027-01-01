@@ -535,6 +535,14 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
   iamhero files every other point as a follow-up next to an ok. A point
   still open follows the same rule.
   A `should` is a fault of this change that a user or production meets on a path the change makes or touches: a wrong result, lost or duplicated data, a security hole, a broken main or a regression. It says in `reached` how somebody gets there and what they see; `review_task` refuses one without it. No `should`, and reported nowhere: a crash or race that needs two failures at once, a missing test of a case that works, hardening against inputs nobody sends, a design that would be nicer, a gap outside the Done. Only the first review of a task sends it back for a `should`. From the second on (every earlier review with a verdict counts, an ok and a check too) only severity `blocker` does; give it to lost data, a security hole, a broken main, an unreviewed merge and a "Regression:", at any likelihood, as points and never in `follow_ups`. A `back` without a blocker is refused, so post `ok` with every `should` in `follow_ups`, the unfixed ones too. In a review of a task that iamhero made to collect review findings (`get_task`: `collects_findings` true; a title or a `system` creator alone does not make one) where a finding goes is as in any task: in the first review a `should` that is likely `now`, and one with a harm or a "Regression:", is a point of a `back`. Only `follow_ups` differ there: they stay in that review and make no new task, so put the steps that reproduce each into its `what`, within 500 characters.
+
+  From the third review of a task a point sends it back only when it is a
+  `blocker`, `now` and has `reproduction`: a failing test, a command with its
+  output, or the exact input and the wrong output at the reviewed commit. This
+  holds for a harm, a "Regression:" and an open point too. Everything else is a
+  follow-up, and a `back` with nothing else is stored as `ok`. So a `now`
+  blocker without `reproduction` (at most 500 characters) is a follow-up too:
+  add it before you post.
   After
   a back start every point, also a carried one, with "Regression:" (the
   change loses what worked), "Unmet:" (the Done or a scenario is not met
