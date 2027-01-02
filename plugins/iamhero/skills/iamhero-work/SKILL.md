@@ -424,6 +424,8 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
 - `assign_task {"task_key","session_id","from_session_id","text"}` records the
   assignment and sends the message in one call; refused, with the holder's
   name and nothing sent, while the task is assigned or claimed.
+  Without `ttl_minutes` it lasts the default of the installation (60 minutes unless
+  the owner changed it), and `claim_task` the same (30).
   An orchestrator run can give a task only to a session that the settings of
   its orchestrator list for tasks; the error names the free ones,
   or all listed ones when none is free.
