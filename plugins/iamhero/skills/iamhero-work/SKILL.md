@@ -215,7 +215,7 @@ with their first errors (at most 40, `more_failures` counts the others), so you
 need no access to CI. For a task about it pass the commit to `create_task` as
 `failed_commit`: iamhero writes them into the description. Never ask the owner to copy a log.
 
-Search first with `search_tasks`. If `create_task` reports similar open work, nothing was written. Read the candidates with `get_task` and reuse existing work when it covers the request. For a distinct task, retry with all returned keys in `separate_from` and explain the difference in `separate_reason` (1–500 characters). The reason is saved in the description. A refusal lists at most three matches and counts the others; the parent, the tasks in depends_on and a checked task are no match. If the matches change, check them again. A `duplicate_warning` means the lookup reached its candidate limit, timed out or failed and the task was created. Search manually and do not create it again. A retry naming matches always needs a successful lookup.
+Search first with `search_tasks`. If `create_task` reports similar open work, nothing was written. Read the candidates with `get_task` and reuse existing work when it covers the request. For a distinct task, retry with all returned keys in `separate_from` and explain the difference in `separate_reason` (1–500 characters). The reason is saved in the description. A refusal names the key of every match, with the titles of the first three; more keys than those in `separate_from` are fine, and without a match both fields are ignored. The parent, the tasks in depends_on and a checked task are no match. If the matches change, check them again. A `duplicate_warning` means the lookup reached its candidate limit, timed out or failed and the task was created. Search manually and do not create it again. A retry naming matches always needs a successful lookup.
 
 Findings for later become their own tasks (`create_task`), not lines in a
 comment.
@@ -479,7 +479,11 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
   (with comments) and `review_history` any task of the project of its own task:
   read the parent and the tasks the text names before you say that something
   cannot be checked. It writes only on the tasks it was started for; another
-  project is refused.
+  project is refused. A reviewing one also reads the files of the tasks it judges
+  with `attachment_download_url` (text up to 100 KB comes back in `content`; it has
+  no network, so name in `not_checked` what only the link gives), and no file of
+  another task, a subtask or the project. So put evidence too long for a report in
+  a text attachment of the task.
 - **You are handed the text of a task** (`step` `settle_text`: "is its text, not the
   work"): do not claim the task. Settle the points of its newest "Spec review" with
   `update_task`, in the description or the scenarios, all changes together; a choice
