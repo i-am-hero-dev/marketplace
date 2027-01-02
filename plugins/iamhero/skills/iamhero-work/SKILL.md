@@ -307,7 +307,8 @@ reached through the hub, never through the database:
   sent, and the error names the sessions that fit: use one of them. Do not
   reword the message or drop `from_session_id` to get around it. If the
   session belongs to the project, propose its folder with `add_directory`
-  (or its repo with `add_repo`); the owner confirms it.
+  (or its repo with `add_repo`); the owner confirms it. Only a key of the
+  workspace owner removes a repo (`remove_repo`).
   `add_repo` with `not_deployed: true` proposes that nothing of a repo goes to
   production (a library); it is refused for a repo that a release names. Until
   the owner confirms it, a merged task of that repo waits for a deploy marker.
