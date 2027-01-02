@@ -684,6 +684,9 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
   Each run also has the input of its turn (`input_tokens`, `cache_read_tokens`,
   `cache_write_tokens`), the context after its last call (`context_tokens` of
   `context_window`) and `compacted`; a field that is not there is unknown.
+  A list also has `alarms` while one fires: `cache` (under 80% of the input
+  read from the cache over the last 10 turns with numbers) or `context` (over
+  60% of the window after a turn that did not compact).
 
 - A red or cancelled build of a head with an ok: only a key of the role Project manager asks
   for it again, `rebuild_pr {"task_key":"HERO-12","sha":"<full sha>"}`, at most 2 per head
