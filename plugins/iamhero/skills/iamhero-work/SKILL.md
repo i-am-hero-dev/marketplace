@@ -332,6 +332,9 @@ reached through the hub, never through the database:
   that lists the candidates, and nothing is sent. A session that has
   ended is refused the same way: the error names the open sessions with
   the same folder or name on that machine; send it to one of them.
+- **Its settings**: `orchestrator_settings {"project_key":"DEMO"}` (on, paused,
+  goal, executors, limits and spend, sessions) answers whoever reads the
+  project (not a reviewing run). Never read them from a database.
 - **The orchestrator**: `list_sessions {"project_key":"HERO"}` shows the
   project's hosted orchestrator with `orchestrator: true`. Write to it by that
   `session_id`, or with `to {"query":"orchestrator"}` and `task_key` or
