@@ -530,7 +530,7 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
   after a back, a new `should` outside the last fix goes into
   `follow_ups` (same shape as `points`), not into a back. iamhero files only a
   follow-up that is a `blocker`, has a harm or a "Regression:", or is likely
-  `now`, into one low task (`follow_up_task`); the
+  `now`, into the open findings task of its folder (`follow_up_task`); the
   rest stays in the verdict. A blocker
   stays a point; a point still open and a fault of the fix are follow-ups too when they
   are a `should`.
