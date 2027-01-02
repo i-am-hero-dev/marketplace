@@ -164,6 +164,11 @@ The loop, in short:
    When other tasks have all of the work, also say which:
    `"covered_by":[{"task_key":"DEMO-2","what":"the import","evidence":"commit <full id>"}]`,
    one entry per part. A done task needs `evidence`, an open one does not.
+   When you ran the test command of the tier, add `test_seconds`: the wall time
+   of its last run before this hand-over, whole seconds from 0 to 86400. Leave it
+   out when there is no command, nothing was run or you do not know the time:
+   never guess and never run tests again to get it. A hosted run puts it in its
+   last `working` report.
    Every hand-over fills `pre_reads`. `[]` is the normal case: you need no read
    of another model before it, the review is the check. A read that was done
    anyway is one entry, such as
