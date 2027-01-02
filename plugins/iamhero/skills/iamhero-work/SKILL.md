@@ -681,6 +681,9 @@ What is handed out lives in iamhero, not in a file of yours (guide topic
   part of the session is not stored. Any key with `tasks:read` may list the
   runs, but not a run itself and not a key with an area limit; the calls of a
   run only the person whose computer hosted it.
+  Each run also has the input of its turn (`input_tokens`, `cache_read_tokens`,
+  `cache_write_tokens`), the context after its last call (`context_tokens` of
+  `context_window`) and `compacted`; a field that is not there is unknown.
 
 - A red or cancelled build of a head with an ok: only a key of the role Project manager asks
   for it again, `rebuild_pr {"task_key":"HERO-12","sha":"<full sha>"}`, at most 2 per head
